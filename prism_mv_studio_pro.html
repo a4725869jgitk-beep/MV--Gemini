@@ -1,0 +1,2735 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>《星芒稜鏡》MV 編輯工作站 v3.4.0</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Montserrat:wght@600;800&family=Noto+Sans+TC:wght@400;600;800&family=Noto+Serif+TC:wght@500;700;900&family=Orbitron:wght@600;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --prism-ui-rem: clamp(14.5px, 0.88vw, 20px);
+      --bg-deep: #07060d;
+      --panel-bg: rgba(16, 12, 30, 0.88);
+      --panel-border: rgba(192, 132, 252, 0.24);
+    }
+
+    * { box-sizing: border-box; }
+
+    html {
+      font-size: var(--prism-ui-rem);
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: var(--bg-deep);
+      color: #f4f0ff;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 18% 12%, rgba(123, 104, 238, 0.16), transparent 45%),
+        radial-gradient(ellipse at 85% 88%, rgba(224, 130, 255, 0.12), transparent 45%),
+        #07060d;
+    }
+
+    #appShell {
+      width: 100vw;
+      height: 100vh;
+      padding: 0.55rem 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      overflow: hidden;
+    }
+
+    .glass-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 0.75rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.03); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(192, 132, 252, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(224, 130, 255, 0.65); }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 0.36rem;
+      background: rgba(192, 132, 252, 0.22);
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 0.9rem;
+      height: 0.9rem;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff8dc, #e082ff 60%, #7b68ee);
+      border: 1.5px solid #fff;
+      box-shadow: 0 0 10px rgba(224, 130, 255, 0.75);
+      cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+      width: 1rem;
+      height: 1rem;
+      accent-color: #c084fc;
+      cursor: pointer;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 0.48rem 0.3rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #bfb5db;
+      border-radius: 0.5rem;
+      transition: all 0.16s ease;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .tab-btn:hover { color: #fff; background: rgba(192, 132, 252, 0.12); }
+    .tab-btn.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(123, 104, 238, 0.48), rgba(224, 130, 255, 0.35));
+      border-color: rgba(224, 130, 255, 0.55);
+      box-shadow: 0 0 14px rgba(168, 85, 247, 0.35);
+    }
+
+    .ctrl-card {
+      background: rgba(10, 7, 22, 0.62);
+      border: 1px solid rgba(192, 132, 252, 0.16);
+      border-radius: 0.65rem;
+      padding: 0.65rem 0.75rem;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.38rem 0.72rem;
+      border-radius: 0.55rem;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid rgba(192, 132, 252, 0.32);
+      background: rgba(123, 104, 238, 0.22);
+      color: #f4f0ff;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .action-btn:hover {
+      background: rgba(168, 85, 247, 0.42);
+      border-color: rgba(255, 230, 163, 0.6);
+      transform: translateY(-1px);
+    }
+    .action-btn.primary {
+      background: linear-gradient(135deg, #7b68ee, #c084fc);
+      border-color: rgba(255, 230, 163, 0.65);
+      color: #fff;
+      box-shadow: 0 4px 16px rgba(168, 85, 247, 0.4);
+    }
+    .action-btn.gold {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.32), rgba(250, 204, 21, 0.22));
+      border-color: rgba(255, 230, 163, 0.55);
+      color: #ffe6a3;
+    }
+    .action-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    #mainGrid {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) clamp(24rem, 31vw, 36rem);
+      gap: 0.6rem;
+    }
+
+    #stageSection {
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0.55rem;
+    }
+
+    #stageDropTarget {
+      flex: 1 1 0%;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #040308;
+      border-radius: 0.6rem;
+      border: 1px solid rgba(192, 132, 252, 0.22);
+      overflow: hidden;
+    }
+
+    #mvCanvas {
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 100%;
+      aspect-ratio: 16 / 9;
+      display: block;
+      cursor: default;
+      box-shadow: 0 0 32px rgba(0, 0, 0, 0.85);
+    }
+    #mvCanvas.dragging { cursor: grabbing !important; }
+
+    #inspectorAside {
+      min-height: 0;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 0.55rem;
+      gap: 0.5rem;
+      overflow: hidden;
+    }
+
+    #inspectorBody {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      padding-right: 0.2rem;
+    }
+
+    #timelineSection {
+      flex: 0 0 clamp(10.5rem, 21vh, 15.5rem);
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 0.5rem 0.65rem;
+      gap: 0.4rem;
+    }
+
+    #timelineViewport {
+      flex: 1 1 0%;
+      min-height: 0;
+      position: relative;
+      overflow-x: auto;
+      overflow-y: hidden;
+      background: rgba(5, 4, 12, 0.88);
+      border: 1px solid rgba(192, 132, 252, 0.2);
+      border-radius: 0.55rem;
+    }
+
+    #timelineCanvas {
+      display: block;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    #toastContainer {
+      position: fixed;
+      bottom: 1.2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      pointer-events: none;
+    }
+    .toast-item {
+      padding: 0.55rem 1.05rem;
+      border-radius: 999px;
+      background: rgba(18, 12, 36, 0.94);
+      border: 1px solid rgba(255, 230, 163, 0.55);
+      color: #fff8dc;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+      animation: toastIn 0.22s ease;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div id="appShell">
+    <!-- 1. 頂部工具列 -->
+    <header class="glass-panel px-3 py-2 flex items-center justify-between gap-2 shrink-0 flex-wrap">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+             style="background:linear-gradient(135deg,#22134a,#110924);border:1.5px solid #e082ff;box-shadow:0 0 14px rgba(224,130,255,0.45);">
+          <span style="color:#fff8dc;font-size:1.15rem;line-height:1;">✦</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base font-extrabold tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-purple-200 via-pink-200 to-amber-200 truncate">
+              《星芒稜鏡》MV 編輯工作站
+            </h1>
+            <span class="px-2 py-0.5 rounded-full text-[0.72rem] font-bold bg-purple-500/25 border border-purple-400/40 text-purple-200">
+              v3.4.0
+            </span>
+            <span id="ffmpegBadge" class="px-2 py-0.5 rounded-full text-[0.72rem] font-bold bg-slate-800/80 border border-slate-600/50 text-slate-300">
+              偵測本機引擎中...
+            </span>
+          </div>
+          <p class="text-[0.74rem] text-purple-200/70 truncate">
+            60fps 1080p 實時星界引擎 · 32-bit Float WAV 母帶 · AudioWorklet 樣本級單一時鐘 · 背景影片自動追幀
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="btnImportBg" class="action-btn" title="匯入背景圖片或循環影片 (PNG/JPG/WebP/MP4/WebM)">🖼 匯入背景</button>
+        <button id="btnImportAudio" class="action-btn" title="匯入歌曲音訊 (MP3/WAV/OGG/M4A)">🎵 匯入音訊</button>
+        <button id="btnImportSub" class="action-btn" title="匯入 SRT 或 LRC 歌詞檔">📝 匯入字幕</button>
+        <button id="btnOpenOutput" class="action-btn gold hidden" title="開啟本機 MP4 輸出資料夾">📂 輸出資料夾</button>
+        <button id="btnGoExport" class="action-btn primary">🎬 匯出 MP4</button>
+        <button id="btn-shutdown-studio" type="button" class="action-btn" title="結束本機服務並關閉工作室">
+          結束工作室
+        </button>
+
+        <div class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-400/30 ml-1" title="調整介面字體大小">
+          <button id="btnFontDec" class="px-1.5 py-0.5 rounded-full text-[0.74rem] font-bold text-amber-200 hover:bg-purple-500/35">A-</button>
+          <button id="btnFontAuto" class="px-1.5 py-0.5 rounded-full text-[0.72rem] font-semibold text-purple-100 hover:bg-purple-500/35">自動</button>
+          <button id="btnFontInc" class="px-1.5 py-0.5 rounded-full text-[0.74rem] font-bold text-amber-200 hover:bg-purple-500/35">A+</button>
+        </div>
+      </div>
+
+      <input id="inputBgFile" type="file" accept="image/*,video/mp4,video/webm" class="hidden" />
+      <input id="inputAudioFile" type="file" accept="audio/*" class="hidden" />
+      <input id="inputSubFile" type="file" accept=".srt,.lrc,.txt" class="hidden" />
+    </header>
+
+    <!-- 2. 中間主工作區 -->
+    <div id="mainGrid">
+      <section id="stageSection" class="glass-panel">
+        <div id="stageDropTarget">
+          <canvas id="mvCanvas" width="1920" height="1080"></canvas>
+          <div class="absolute top-2.5 right-3 pointer-events-none flex items-center gap-2">
+            <span id="recIndicator" class="hidden px-2.5 py-0.5 rounded-full text-[0.75rem] font-bold bg-red-600/90 text-white animate-pulse">
+              ● 錄製封裝中
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full text-[0.74rem] font-semibold bg-black/65 border border-amber-300/35 text-amber-200">
+              ✦ 1920×1080 · 60fps
+            </span>
+          </div>
+          <div id="stageHint" class="absolute bottom-2.5 left-3 pointer-events-none px-2.5 py-1 rounded-md bg-black/55 text-[0.74rem] text-purple-200/90 border border-purple-400/25">
+            已選取區塊：<strong id="dragTargetLabel" class="text-amber-200">無（點擊畫面中功能區塊即可拖曳）</strong>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 flex-wrap px-1">
+          <div class="flex items-center gap-1.5">
+            <button id="btnPlayPause" class="action-btn primary px-3.5">▶ 播放</button>
+            <button id="btnSeekBack" class="action-btn">-5s</button>
+            <button id="btnSeekFwd" class="action-btn">+5s</button>
+            <span id="timeDisplay" class="px-2.5 py-1 rounded-md bg-black/50 border border-purple-400/20 font-mono text-[0.82rem] text-amber-200">
+              00:00.00 / 00:00.00
+            </span>
+            <select id="selPlayRate" class="bg-black/60 border border-purple-400/30 rounded-md px-2 py-1 text-[0.8rem] text-purple-100">
+              <option value="0.5">0.5x</option>
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1.0x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <label class="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-purple-500/15 border border-purple-400/30 text-[0.8rem] text-amber-200 cursor-pointer" title="顯示或隱藏舞台上各功能的互動選取框（錄影時自動隱藏）">
+              <input id="chkShowHitboxes" type="checkbox" />
+              <span>顯示互動方塊</span>
+            </label>
+            <label class="flex items-center gap-1 text-[0.8rem] text-purple-200 cursor-pointer">
+              <input id="chkSafeGuide" type="checkbox" />
+              <span>安全參考線</span>
+            </label>
+            <div class="flex items-center gap-1.5 w-24">
+              <span class="text-[0.8rem]">🔊</span>
+              <input id="rngVolume" type="range" min="0" max="1" step="0.02" value="0.9" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右側四頁籤檢視器 -->
+      <aside id="inspectorAside" class="glass-panel">
+        <div class="flex items-center gap-1 p-1 rounded-lg bg-black/45 border border-purple-400/20 shrink-0">
+          <button class="tab-btn active" data-tab="fx">✨ 視覺特效</button>
+          <button class="tab-btn" data-tab="sub">📝 歌詞字幕</button>
+          <button class="tab-btn" data-tab="title">🏷 片頭標題</button>
+          <button class="tab-btn" data-tab="export">🎬 本機轉檔</button>
+        </div>
+
+        <div id="inspectorBody" class="space-y-2.5">
+          <!-- TAB 1: 視覺特效 -->
+          <div id="tab-fx" class="space-y-2.5">
+            <div class="ctrl-card space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[0.85rem] font-bold text-amber-200">01. 星界配色與背景基底</span>
+                <button id="btnClearBg" class="text-[0.75rem] text-purple-300 hover:text-white underline">恢復預設星雲</button>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="text-[0.78rem] text-purple-200">
+                  星界主題色系
+                  <select id="selTheme" class="mt-1 w-full bg-black/70 border border-purple-400/30 rounded-md px-2 py-1 text-white"></select>
+                </label>
+                <label class="text-[0.78rem] text-purple-200">
+                  背景填滿模式
+                  <select id="selBgFit" class="mt-1 w-full bg-black/70 border border-purple-400/30 rounded-md px-2 py-1 text-white">
+                    <option value="cover" selected>滿版裁切 (Cover)</option>
+                    <option value="contain">完整置中 (Contain)</option>
+                  </select>
+                </label>
+              </div>
+              <div class="grid grid-cols-2 gap-3 pt-1">
+                <div>
+                  <div class="flex justify-between text-[0.76rem] text-purple-200"><span>背景亮度</span><span id="valBgBright">88%</span></div>
+                  <input id="rngBgBright" type="range" min="20" max="130" value="88" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[0.76rem] text-purple-200"><span>背景暗角壓深</span><span id="valVignette">42%</span></div>
+                  <input id="rngVignette" type="range" min="0" max="90" value="42" />
+                </div>
+              </div>
+            </div>
+
+            <div class="ctrl-card space-y-2 border-amber-300/35">
+              <div class="flex items-center justify-between">
+                <span class="text-[0.85rem] font-bold text-amber-200">02. 四芒星與圓環同步縮放（預設點亮）</span>
+                <label class="flex items-center gap-1.5 text-[0.8rem] cursor-pointer">
+                  <input id="chkStarGlint" type="checkbox" checked />
+                  <span>啟用星芒</span>
+                </label>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <div class="flex justify-between text-[0.76rem] text-purple-200"><span>星芒 / 圓環大小</span><span id="valStarSize">130px</span></div>
+                  <input id="rngStarSize" type="range" min="40" max="320" step="2" value="130" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[0.76rem] text-purple-200"><span>緩慢旋轉速度</span><span id="valStarSpin">0.00</span></div>
+                  <input id="rngStarSpin" type="range" min="-2" max="2" step="0.05" value="0" />
+                </div>
+              </div>
+            </div>
+
+            <div class="ctrl-card space-y-2">
+              <span class="text-[0.85rem] font-bold text-amber-200 block">03. 音頻視覺化方案（可複選疊加）</span>
+              <div class="space-y-1.5 text-[0.8rem]">
+                <label class="flex items-center justify-between cursor-pointer hover:text-white">
+                  <span>方案 A：極座標星環音波 (Polar Spectrum)</span>
+                  <input id="chkPolar" type="checkbox" checked />
+                </label>
+                <label class="flex items-center justify-between cursor-pointer hover:text-white">
+                  <span>方案 B：流光雙波絲帶 (Neon Wave Ribbon)</span>
+                  <input id="chkRibbon" type="checkbox" checked />
+                </label>
+                <label class="flex items-center justify-between cursor-pointer hover:text-white">
+                  <span>方案 C：脈動低音光環 (Bass Pulse Halo)</span>
+                  <input id="chkHalo" type="checkbox" checked />
+                </label>
+                <label class="flex items-center justify-between cursor-pointer hover:text-white">
+                  <span>方案 D：地平線星鏡音柱 (Horizon Mirror)</span>
+                  <input id="chkHorizon" type="checkbox" />
+                </label>
+                <label class="flex items-center justify-between cursor-pointer hover:text-white">
+                  <span>方案 E：中心對稱雙翼光譜 (Center Wings)</span>
+                  <input id="chkWings" type="checkbox" />
+                </label>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 pt-2 border-t border-purple-400/15">
+                <div>
+                  <div class="flex justify-between text-[0.76rem] text-purple-200"><span>星環 / 四芒星 X</span><span id="valPolarX">960</span></div>
+                  <input id="rngPolarX" type="range" min="100" max="1820" step="5" value="960" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[0.76rem] text-purple-200"><span>星環 / 四芒星 Y</span><span id="valPolarY">500</span></div>
+                  <input id="rngPolarY" type="range" min="100" max="980" step="5" value="500" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[0.76rem] text-purple-200"><span>音頻振幅高度</span><span id="valAmp">1.25x</span></div>
+                  <input id="rngAmp" type="range" min="0.3" max="2.5" step="0.05" value="1.25" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[0.76rem] text-purple-200"><span>音柱條數密度</span><span id="valBars">72</span></div>
+                  <input id="rngBars" type="range" min="24" max="128" step="4" value="72" />
+                </div>
+              </div>
+            </div>
+
+            <div class="ctrl-card space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[0.85rem] font-bold text-amber-200">04. 星塵粒子系統與重拍鏡頭脈動</span>
+                <label class="flex items-center gap-1.5 text-[0.8rem] cursor-pointer">
+                  <input id="chkParticles" type="checkbox" checked />
+                  <span>啟用</span>
+                </label>
+              </div>
+              <select id="selParticleType" class="w-full bg-black/70 border border-purple-400/30 rounded-md px-2 py-1 text-[0.8rem] text-white">
+                <option value="bokeh" selected>柔和星光散景 (Soft Bokeh)</option>
+                <option value="stars">四角星芒飄落 (Four-Point Stars)</option>
+                <option value="meteor">斜向星界流星雨 (Starlight Meteors)</option>
+                <option value="rise">上浮紫金微塵 (Rising Stardust)</option>
+                <option value="orbit">極光環繞漩渦 (Orbital Vortex)</option>
+                <option value="snow">夢幻微光雪粉 (Shimmer Snow)</option>
+              </select>
+              <div>
+                <div class="flex justify-between text-[0.76rem] text-purple-200"><span>粒子數量密度</span><span id="valPartCount">70</span></div>
+                <input id="rngPartCount" type="range" min="0" max="180" step="5" value="70" />
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-1 text-[0.78rem]">
+                <label class="flex items-center gap-1.5 cursor-pointer">
+                  <input id="chkBeatZoom" type="checkbox" checked />
+                  <span>重拍呼吸縮放</span>
+                </label>
+                <label class="flex items-center gap-1.5 cursor-pointer">
+                  <input id="chkBeatFlash" type="checkbox" />
+                  <span>重拍高光閃爍</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: 歌詞字幕 -->
+          <div id="tab-sub" class="hidden space-y-2.5">
+            <div class="ctrl-card space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[0.85rem] font-bold text-amber-200">字幕外觀與 8 種字型</span>
+                <label class="flex items-center gap-1.5 text-[0.8rem] cursor-pointer">
+                  <input id="chkShowSub" type="checkbox" checked />
+                  <span>顯示字幕</span>
+                </label>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <label class="text-[0.76rem] text-purple-200">
+                  字型選擇
+                  <select id="selSubFont" class="mt-1 w-full bg-black/70 border border-purple-400/30 rounded-md px-2 py-1 text-white">
+                    <option value="'Noto Sans TC', 'Microsoft JhengHei', sans-serif">思源黑體 (現代俐落)</option>
+                    <option value="'Noto Serif TC', 'PMingLiU', serif">思源宋體 (典雅詩意)</option>
+                    <option value="'DFKai-SB', 'BiauKai', 'Kaiti TC', serif">標楷體 (古風仙氣)</option>
+                    <option value="'Microsoft JhengHei', sans-serif">微軟正黑 (清晰平衡)</option>
+                    <option value="'Cinzel', 'Noto Serif TC', serif">Cinzel 史詩襯線</option>
+                    <option value="'Montserrat', 'Noto Sans TC', sans-serif">Montserrat 流行時尚</option>
+                    <option value="'Orbitron', 'Noto Sans TC', sans-serif">Orbitron 賽博科幻</option>
+                    <option value="ui-rounded, 'Hiragino Maru Gothic ProN', 'Noto Sans TC', sans-serif">圓潤可愛體 (Rounded)</option>
+                  </select>
+                </label>
+                <label class="text-[0.76rem] text-purple-200">
+                  進場動態特效
+                  <select id="selSubAnim" class="mt-1 w-full bg-black/70 border border-purple-400/30 rounded-md px-2 py-1 text-white">
+                    <option value="fadeUp" selected>星光上浮淡入</option>
+                    <option value="scale">柔和縮放顯影</option>
+                    <option value="fade">純粹平滑淡入</option>
+                    <option value="none">直接切換</option>
+                  </select>
+                </label>
+              </div>
+              <div class="grid grid-cols-3 gap-2 pt-1">
+                <label class="text-[0.75rem] text-purple-200 flex flex-col gap-1">
+                  主字顏色
+                  <input id="clrSubFill" type="color" value="#fff8e7" class="w-full h-7 rounded cursor-pointer bg-transparent" />
+                </label>
+                <label class="text-[0.75rem] text-purple-200 flex flex-col gap-1">
+                  描邊顏色
+                  <input id="clrSubStroke" type="color" value="#240b42" class="w-full h-7 rounded cursor-pointer bg-transparent" />
+                </label>
+                <label class="text-[0.75rem] text-purple-200 flex flex-col gap-1">
+                  光暈顏色
+                  <input id="clrSubGlow" type="color" value="#e082ff" class="w-full h-7 rounded cursor-pointer bg-transparent" />
+                </label>
+              </div>
+              <div class="grid grid-cols-2 gap-3 pt-1">
+                <div>
+                  <div class="flex justify-between text-[0.76rem] text-purple-200"><span>字體大小</span><span id="valSubSize">58px</span></div>
+                  <input id="rngSubSize" type="range" min="24" max="110" value="58" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[0.76rem] text-purple-200"><span>垂直位置 Y</span><span id="valSubY">920</span></div>
+                  <input id="rngSubY" type="range" min="120" max="1030" step="5" value="920" />
+                </div>
+              </div>
+            </div>
+
+            <div class="ctrl-card space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-[0.84rem] font-bold text-amber-200">歌詞時間軸清單 (<span id="subCountLbl">0</span>)</span>
+                <div class="flex gap-1.5">
+                  <button id="btnAddSubNow" class="action-btn py-1 px-2 text-[0.75rem]">+ 在此時間新增</button>
+                  <button id="btnClearSubs" class="action-btn py-1 px-2 text-[0.75rem]">清空</button>
+                </div>
+              </div>
+              <div id="subListBox" class="space-y-1.5 max-h-64 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+          <!-- TAB 3: 片頭標題 -->
+          <div id="tab-title" class="hidden space-y-2.5">
+            <div class="ctrl-card space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[0.85rem] font-bold text-amber-200">歌名主標題與副標設定</span>
+                <label class="flex items-center gap-1.5 text-[0.8rem] cursor-pointer">
+                  <input id="chkShowTitle" type="checkbox" checked />
+                  <span>顯示</span>
+                </label>
+              </div>
+              <div>
+                <label class="text-[0.76rem] text-purple-200 block mb-1">主標題文字</label>
+                <input id="txtMainTitle" type="text" value="STARLIGHT PRISM" placeholder="輸入歌名或主標題"
+                       class="w-full bg-black/70 border border-purple-400/35 rounded-md px-2.5 py-1.5 text-white" />
+              </div>
+              <div>
+                <label class="text-[0.76rem] text-purple-200 block mb-1">副標題 / 演唱者</label>
+                <input id="txtSubTitle" type="text" value="Official Music Video" placeholder="輸入副標或演唱者"
+                       class="w-full bg-black/70 border border-purple-400/35 rounded-md px-2.5 py-1.5 text-white" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <div class="flex justify-between text-[0.76rem] text-purple-200"><span>標題位置 X</span><span id="valTitleX">960</span></div>
+                  <input id="rngTitleX" type="range" min="150" max="1770" step="10" value="960" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[0.76rem] text-purple-200"><span>標題位置 Y</span><span id="valTitleY">170</span></div>
+                  <input id="rngTitleY" type="range" min="80" max="960" step="10" value="170" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[0.76rem] text-purple-200"><span>主標字級</span><span id="valTitleSize">64px</span></div>
+                  <input id="rngTitleSize" type="range" min="24" max="120" value="64" />
+                </div>
+                <div>
+                  <div class="flex justify-between text-[0.76rem] text-purple-200"><span>顯示秒數 (0=全程)</span><span id="valTitleDur">0s</span></div>
+                  <input id="rngTitleDur" type="range" min="0" max="30" step="1" value="0" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: 本機 FFmpeg 硬體加速轉檔與錄製 -->
+          <div id="tab-export" class="hidden space-y-2.5">
+            <div class="ctrl-card space-y-2.5 border-amber-300/35">
+              <div class="flex items-center justify-between">
+                <span class="text-[0.86rem] font-bold text-amber-200">🎬 發行級 MP4 匯出中心</span>
+                <span id="exportModeTag" class="text-[0.74rem] px-2 py-0.5 rounded bg-purple-500/25 text-purple-200">初始化中</span>
+              </div>
+              <p id="ffmpegDetailTxt" class="text-[0.76rem] text-purple-200/80 leading-relaxed">
+                正在檢查本機 FFmpeg 後端...
+              </p>
+
+              <div id="outputDirRow" class="hidden flex items-center justify-between gap-2 p-2 rounded-md bg-black/50 border border-purple-400/25">
+                <span id="outputDirLabel" class="text-[0.74rem] text-purple-200 truncate">輸出目錄：讀取中...</span>
+                <button id="btnChangeOutputDir" class="action-btn py-1 px-2 text-[0.74rem] shrink-0">📁 更改資料夾</button>
+              </div>
+
+              <div>
+                <label class="text-[0.76rem] text-purple-200 block mb-1">輸出檔案名稱 (.mp4)</label>
+                <input id="txtExportName" type="text" value="Prism_MV_Output.mp4"
+                       class="w-full bg-black/70 border border-purple-400/35 rounded-md px-2.5 py-1.5 text-white" />
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <label class="text-[0.75rem] text-purple-200">
+                  編碼器
+                  <select id="selEncoder" class="mt-1 w-full bg-black/70 border border-purple-400/30 rounded-md px-2 py-1 text-white">
+                    <option value="auto" selected>自動最佳 (GPU)</option>
+                    <option value="libx264">libx264 (CPU)</option>
+                  </select>
+                </label>
+                <label class="text-[0.75rem] text-purple-200">
+                  畫質 (CRF)
+                  <select id="selCrf" class="mt-1 w-full bg-black/70 border border-purple-400/30 rounded-md px-2 py-1 text-white">
+                    <option value="14">14 (極致母帶)</option>
+                    <option value="16" selected>16 (高畫質推薦)</option>
+                    <option value="18">18 (標準均衡)</option>
+                    <option value="22">22 (輕量分享)</option>
+                  </select>
+                </label>
+                <label class="text-[0.75rem] text-purple-200">
+                  幀率
+                  <select id="selFps" class="mt-1 w-full bg-black/70 border border-purple-400/30 rounded-md px-2 py-1 text-white">
+                    <option value="60" selected>60 fps</option>
+                    <option value="30">30 fps</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="flex gap-2 pt-1">
+                <button id="btnStartRecord" class="action-btn primary flex-1 justify-center py-2">
+                  ● 從頭錄製整首 MV 並封裝
+                </button>
+                <button id="btnStopRecord" class="action-btn hidden px-3 py-2 border-red-400/60 bg-red-600/35 text-red-100">
+                  ■ 立即停止並輸出
+                </button>
+              </div>
+
+              <div class="space-y-1 pt-1">
+                <div class="w-full h-2.5 rounded-full bg-black/70 border border-purple-400/25 overflow-hidden">
+                  <div id="exportProgressBar" class="h-full w-0 transition-all duration-200"
+                       style="background:linear-gradient(90deg,#7b68ee,#e082ff,#ffe6a3);"></div>
+                </div>
+                <div id="exportStatusMsg" class="text-[0.76rem] text-amber-200 min-h-[1.2rem]">
+                  準備就緒。匯入音訊後點擊上方按鈕即可開始錄製並封裝 MP4。
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 3. 底部 PCM 波形與字幕時間軸 -->
+    <section id="timelineSection" class="glass-panel">
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="text-[0.82rem] font-bold text-amber-200">〰 PCM 波形與字幕精準時間軸</span>
+          <span id="audioNameBadge" class="px-2 py-0.5 rounded bg-purple-500/20 border border-purple-400/30 text-[0.74rem] text-purple-200 cursor-pointer">
+            尚未載入音訊（點此或上方匯入 MP3 / WAV）
+          </span>
+          <span id="masterClockBadge" class="hidden px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-400/35 text-[0.72rem] text-emerald-200 font-mono">
+            🔒 樣本級母帶就緒
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[0.75rem] text-purple-200">縮放：</span>
+          <input id="rngTimelineZoom" type="range" min="1" max="8" step="0.25" value="1" class="w-24" />
+          <span id="valTimelineZoom" class="text-[0.75rem] text-amber-200 w-10">1.0x</span>
+          <button id="btnAddSubTimeline" class="action-btn py-1 px-2 text-[0.75rem]">+ 插入歌詞</button>
+        </div>
+      </div>
+      <div id="timelineViewport">
+        <canvas id="timelineCanvas"></canvas>
+      </div>
+    </section>
+  </div>
+
+  <div id="toastContainer"></div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    const THEMES = {
+      amethyst: { name: '紫金星界 (Amethyst Gold)', c1: [123, 104, 238], c2: [224, 130, 255], c3: [255, 230, 163], bg1: '#1c1038', bg2: '#07050f' },
+      sakura:   { name: '櫻粉夢境 (Sakura Prism)',  c1: [236, 72, 153],  c2: [244, 114, 182], c3: [254, 240, 138], bg1: '#2a0f24', bg2: '#09040c' },
+      cyber:    { name: '賽博冰藍 (Cyber Aurora)',  c1: [34, 211, 238],  c2: [99, 102, 241],  c3: [224, 242, 254], bg1: '#0a1f33', bg2: '#040812' },
+      crimson:  { name: '赤焰王座 (Crimson Flare)', c1: [239, 68, 68],   c2: [251, 146, 60],  c3: [254, 243, 199], bg1: '#2c0d12', bg2: '#0b0406' },
+      emerald:  { name: '森語極光 (Emerald Mist)',  c1: [16, 185, 129],  c2: [52, 211, 153],  c3: [209, 250, 229], bg1: '#08241d', bg2: '#030b09' },
+      champagne:{ name: '香檳白金 (Champagne Lux)', c1: [217, 119, 6],   c2: [251, 191, 36],  c3: [255, 251, 235], bg1: '#261a09', bg2: '#0a0704' },
+      midnight: { name: '深海銀月 (Midnight Moon)', c1: [96, 165, 250],  c2: [167, 139, 250], c3: [241, 245, 249], bg1: '#0f172a', bg2: '#030612' },
+    };
+
+    const state = {
+      themeKey: 'amethyst',
+      bgFit: 'cover',
+      bgBright: 88,
+      vignette: 42,
+      bgMedia: null,
+      bgType: 'none',
+
+      fx: {
+        starGlint: true,
+        starSize: 130,
+        starSpinSpeed: 0.0,
+        polar: true,
+        ribbon: true,
+        halo: true,
+        horizon: false,
+        wings: false,
+        polarX: 960,
+        polarY: 500,
+        ribbonY: 750,
+        horizonY: 900,
+        amp: 1.25,
+        bars: 72,
+        particles: true,
+        particleType: 'bokeh',
+        particleCount: 70,
+        beatZoom: true,
+        beatFlash: false,
+      },
+
+      sub: {
+        show: true,
+        font: "'Noto Sans TC', 'Microsoft JhengHei', sans-serif",
+        anim: 'fadeUp',
+        fill: '#fff8e7',
+        stroke: '#240b42',
+        glow: '#e082ff',
+        size: 58,
+        x: 960,
+        y: 920,
+        items: [],
+      },
+
+      title: {
+        show: true,
+        main: 'STARLIGHT PRISM',
+        sub: 'Official Music Video',
+        x: 960,
+        y: 170,
+        size: 64,
+        dur: 0,
+      },
+
+      ui: {
+        showHitboxes: false,
+        activeHitbox: null,
+        hoverHitbox: null,
+        safeGuide: false,
+        timelineZoom: 1.0,
+      },
+
+      audio: {
+        mode: 'none', // 'master' (AudioWorklet 樣本級單一時鐘) | 'fallback' (瀏覽器離線 <audio>)
+        el: new Audio(),
+        ctx: null,
+        srcNode: null,
+        workletNode: null,
+        gainNode: null,
+        analyser: null,
+        destNode: null,
+        freqData: null,
+        timeData: null,
+        peaks: null,
+        duration: 0,
+        sampleRate: 48000,
+        totalSamples: 0,
+        isPlaying: false,
+        playStarting: false,
+        playToken: 0,
+        playbackRate: 1.0,
+        volume: 0.9,
+        objectUrl: null,
+        // AudioWorklet 單一時鐘錨點
+        anchorSample: 0,
+        anchorFrame: 0,
+        pausedSample: 0,
+        // 本機 WAV 母帶識別與 SHA-256 校驗
+        masterId: '',
+        masterWavSha256: '',
+        masterPcmSha256: '',
+        trimReport: '',
+      },
+
+      recording: {
+        active: false,
+        starting: false,
+        startId: 0,
+        recorder: null,
+        canvasStream: null,
+        chunks: [],
+        startTime: 0,
+      },
+
+      backend: {
+        available: false,
+        ffmpeg: null,
+      }
+    };
+
+    state.audio.el.crossOrigin = 'anonymous';
+    state.audio.el.volume = 0.9;
+
+    const $ = (id) => document.getElementById(id);
+    const mvCanvas = $('mvCanvas');
+    const ctx = mvCanvas.getContext('2d');
+    const tlCanvas = $('timelineCanvas');
+    const tlCtx = tlCanvas.getContext('2d');
+    const tlViewport = $('timelineViewport');
+
+    function showToast(msg, ms = 2800) {
+      const box = $('toastContainer');
+      const item = document.createElement('div');
+      item.className = 'toast-item';
+      item.textContent = msg;
+      box.appendChild(item);
+      setTimeout(() => {
+        item.style.opacity = '0';
+        item.style.transition = 'opacity 0.25s';
+        setTimeout(() => item.remove(), 260);
+      }, ms);
+    }
+
+    function fmtTime(sec) {
+      if (!isFinite(sec) || sec < 0) sec = 0;
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      const cs = Math.floor((sec - Math.floor(sec)) * 100);
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;
+    }
+
+    // 1. 本機 FFmpeg 後端探測與轉檔橋接
+    function refreshOutputDirUI(dirStr) {
+      const row = $('outputDirRow');
+      const lbl = $('outputDirLabel');
+      if (dirStr && row && lbl) {
+        row.classList.remove('hidden');
+        lbl.textContent = `輸出目錄：${dirStr}`;
+        lbl.title = dirStr;
+      }
+    }
+
+    async function detectLocalFfmpegBackend() {
+      const badge = $('ffmpegBadge');
+      const modeTag = $('exportModeTag');
+      const detail = $('ffmpegDetailTxt');
+      try {
+        const res = await fetch('/api/status', { cache: 'no-store' });
+        if (!res.ok) throw new Error('no backend');
+        const data = await res.json();
+        if (data && data.ok && data.ffmpeg) {
+          state.backend.available = true;
+          state.backend.ffmpeg = data.ffmpeg;
+          $('btnOpenOutput').classList.remove('hidden');
+          refreshOutputDirUI(data.ffmpeg.output_dir);
+
+          if (data.ffmpeg.available) {
+            const rec = data.ffmpeg.recommended || 'libx264';
+            badge.textContent = `⚡ FFmpeg 就緒 (${rec})`;
+            badge.className = 'px-2 py-0.5 rounded-full text-[0.72rem] font-bold bg-emerald-500/20 border border-emerald-400/45 text-emerald-200';
+            modeTag.textContent = `本機直出 MP4 (${rec})`;
+            detail.textContent = `已連線本機桌面後端：${data.ffmpeg.version || 'FFmpeg'}。錄製完畢將自動封裝為發行級 MP4 (AAC 320k / yuv420p)。`;
+
+            const sel = $('selEncoder');
+            sel.innerHTML = `<option value="auto" selected>自動最佳 (${rec})</option>`;
+            (data.ffmpeg.encoders || ['libx264']).forEach((enc) => {
+              const opt = document.createElement('option');
+              opt.value = enc;
+              opt.textContent = enc;
+              sel.appendChild(opt);
+            });
+          } else {
+            badge.textContent = '⚠ 桌面模式（未偵測到 FFmpeg）';
+            badge.className = 'px-2 py-0.5 rounded-full text-[0.72rem] font-bold bg-amber-500/20 border border-amber-400/45 text-amber-200';
+            modeTag.textContent = 'WebM 直接下載';
+            detail.textContent = '已連線本機桌面後端，但尚未偵測到 FFmpeg，匯出將改為直接下載高畫質 WebM 影片。';
+          }
+          return data.ffmpeg;
+        }
+      } catch (_) {}
+
+      badge.textContent = '🌐 瀏覽器離線模式';
+      badge.className = 'px-2 py-0.5 rounded-full text-[0.72rem] font-bold bg-purple-500/20 border border-purple-400/40 text-purple-200';
+      modeTag.textContent = '瀏覽器直出 WebM';
+      detail.textContent = '目前為純瀏覽器開啟模式，匯出將直接下載 1080p60 WebM 影片；透過桌面版啟動即可自動銜接 FFmpeg 直出 MP4。';
+      return null;
+    }
+
+    async function transcodeViaLocalFfmpeg(blob, opts) {
+      const q = new URLSearchParams({
+        filename: opts.filename || 'Prism_MV_Output.mp4',
+        encoder: opts.encoder || 'auto',
+        crf: String(opts.crf || 16),
+        fps: String(opts.fps || 60),
+        duration: String(opts.duration || 10),
+      });
+      if (opts.masterId) q.set('master_id', opts.masterId);
+      if (opts.masterSha256) q.set('master_sha256', opts.masterSha256);
+
+      const res = await fetch(`/api/transcode?${q.toString()}`, { method: 'POST', body: blob });
+      const startData = await res.json();
+      if (!startData.ok) throw new Error(startData.error || 'FFmpeg 啟動失敗');
+
+      return new Promise((resolve, reject) => {
+        const poll = setInterval(async () => {
+          try {
+            const jr = await fetch(`/api/job?id=${encodeURIComponent(startData.job_id)}`, { cache: 'no-store' });
+            const jd = await jr.json();
+            const job = jd.job;
+            if (!job) return;
+            if (opts.onProgress) opts.onProgress(job);
+            if (job.status === 'done') { clearInterval(poll); resolve(job); }
+            else if (job.status === 'error') { clearInterval(poll); reject(new Error(job.message || '轉檔失敗')); }
+          } catch (err) { clearInterval(poll); reject(err); }
+        }, 350);
+      });
+    }
+
+    // 2. 樣本級單一時鐘音訊引擎（前端自解析 32-bit Float WAV + AudioWorklet 整數樣本輸出）
+    const WORKLET_PROCESSOR_CODE = `
+      class SampleMasterProcessor extends AudioWorkletProcessor {
+        constructor() {
+          super();
+          this.channels = [];
+          this.totalSamples = 0;
+          this.pos = 0;         // 整數樣本索引（1.0x 時零插值）
+          this.fracPos = 0.0;   // 非 1.0x 預覽倍速時使用
+          this.playing = false;
+          this.rate = 1.0;
+
+          this.port.onmessage = (ev) => {
+            const msg = ev.data || {};
+            if (msg.type === 'load') {
+              this.channels = msg.channels || [];
+              this.totalSamples = msg.totalSamples || 0;
+              this.pos = 0;
+              this.fracPos = 0.0;
+              this.playing = false;
+              this.port.postMessage({ type: 'anchor', sampleIndex: 0, frame: currentFrame, playing: false });
+            } else if (msg.type === 'seek') {
+              const target = Math.max(0, Math.min(this.totalSamples, Math.round(msg.sampleIndex || 0)));
+              this.pos = target;
+              this.fracPos = target;
+              this.port.postMessage({ type: 'anchor', sampleIndex: target, frame: currentFrame, playing: this.playing });
+            } else if (msg.type === 'play') {
+              if (this.pos >= this.totalSamples) { this.pos = 0; this.fracPos = 0.0; }
+              this.playing = true;
+              this.port.postMessage({ type: 'anchor', sampleIndex: this.pos, frame: currentFrame, playing: true });
+            } else if (msg.type === 'pause') {
+              this.playing = false;
+              this.pos = Math.max(0, Math.min(this.totalSamples, Math.round(this.rate === 1.0 ? this.pos : this.fracPos)));
+              this.fracPos = this.pos;
+              this.port.postMessage({ type: 'anchor', sampleIndex: this.pos, frame: currentFrame, playing: false });
+            } else if (msg.type === 'rate') {
+              const r = Math.max(0.25, Math.min(2.0, Number(msg.rate) || 1.0));
+              this.pos = Math.max(0, Math.min(this.totalSamples, Math.round(this.rate === 1.0 ? this.pos : this.fracPos)));
+              this.fracPos = this.pos;
+              this.rate = r;
+              this.port.postMessage({ type: 'anchor', sampleIndex: this.pos, frame: currentFrame, playing: this.playing });
+            }
+          };
+        }
+
+        process(_inputs, outputs) {
+          const out = outputs[0];
+          if (!out || out.length === 0) return true;
+          const frames = out[0].length;
+
+          if (!this.playing || this.channels.length === 0 || this.totalSamples <= 0) {
+            for (let c = 0; c < out.length; c++) out[c].fill(0);
+            return true;
+          }
+
+          const srcChCount = this.channels.length;
+          if (this.rate === 1.0) {
+            // 1.0x 原速：純整數樣本索引逐格輸出，杜絕次樣本插值偏移
+            let idx = this.pos;
+            for (let i = 0; i < frames; i++) {
+              if (idx < this.totalSamples) {
+                for (let c = 0; c < out.length; c++) {
+                  const src = this.channels[c < srcChCount ? c : 0];
+                  out[c][i] = src[idx];
+                }
+                idx++;
+              } else {
+                for (let c = 0; c < out.length; c++) out[c][i] = 0;
+              }
+            }
+            this.pos = idx;
+            this.fracPos = idx;
+          } else {
+            // 非 1.0x 預覽倍速：線性取樣並維持樣本邊界
+            let fPos = this.fracPos;
+            const step = this.rate;
+            for (let i = 0; i < frames; i++) {
+              const i0 = Math.floor(fPos);
+              if (i0 < this.totalSamples) {
+                const frac = fPos - i0;
+                const i1 = Math.min(this.totalSamples - 1, i0 + 1);
+                for (let c = 0; c < out.length; c++) {
+                  const src = this.channels[c < srcChCount ? c : 0];
+                  out[c][i] = src[i0] + (src[i1] - src[i0]) * frac;
+                }
+                fPos += step;
+              } else {
+                for (let c = 0; c < out.length; c++) out[c][i] = 0;
+              }
+            }
+            this.fracPos = Math.min(this.totalSamples, fPos);
+            this.pos = Math.round(this.fracPos);
+          }
+
+          if (this.pos >= this.totalSamples) {
+            this.playing = false;
+            this.pos = this.totalSamples;
+            this.fracPos = this.totalSamples;
+            this.port.postMessage({ type: 'ended', sampleIndex: this.totalSamples, frame: currentFrame });
+          }
+          return true;
+        }
+      }
+      registerProcessor('sample-master-processor', SampleMasterProcessor);
+    `;
+
+    // 前端自解析標準 RIFF/WAVE（支援 32-bit IEEE Float 與 16-bit PCM，不經過 decodeAudioData 重取樣）
+    function parseFloat32Wav(arrayBuffer) {
+      const view = new DataView(arrayBuffer);
+      const str4 = (off) => String.fromCharCode(
+        view.getUint8(off), view.getUint8(off + 1), view.getUint8(off + 2), view.getUint8(off + 3)
+      );
+      if (arrayBuffer.byteLength < 44 || str4(0) !== 'RIFF' || str4(8) !== 'WAVE') {
+        throw new Error('非標準 WAV 檔案格式');
+      }
+
+      let audioFormat = 0, numChannels = 0, sampleRate = 0, bitsPerSample = 0;
+      let dataOffset = -1, dataSize = 0;
+      let offset = 12;
+
+      while (offset + 8 <= arrayBuffer.byteLength) {
+        const id = str4(offset);
+        const size = view.getUint32(offset + 4, true);
+        const payload = offset + 8;
+        if (id === 'fmt ') {
+          audioFormat = view.getUint16(payload, true);
+          numChannels = view.getUint16(payload + 2, true);
+          sampleRate = view.getUint32(payload + 4, true);
+          bitsPerSample = view.getUint16(payload + 14, true);
+        } else if (id === 'data') {
+          dataOffset = payload;
+          dataSize = Math.min(size, arrayBuffer.byteLength - payload);
+          break;
+        }
+        offset = payload + size + (size & 1);
+      }
+
+      if (dataOffset < 0 || numChannels < 1 || sampleRate < 8000) {
+        throw new Error('WAV 缺少有效的 fmt 或 data 區塊');
+      }
+
+      const bytesPerSample = bitsPerSample / 8;
+      const totalSamples = Math.floor(dataSize / (numChannels * bytesPerSample));
+      const channels = Array.from({ length: numChannels }, () => new Float32Array(totalSamples));
+
+      if (audioFormat === 3 && bitsPerSample === 32) {
+        for (let i = 0; i < totalSamples; i++) {
+          const base = dataOffset + i * numChannels * 4;
+          for (let c = 0; c < numChannels; c++) {
+            channels[c][i] = view.getFloat32(base + c * 4, true);
+          }
+        }
+      } else if (audioFormat === 1 && bitsPerSample === 16) {
+        for (let i = 0; i < totalSamples; i++) {
+          const base = dataOffset + i * numChannels * 2;
+          for (let c = 0; c < numChannels; c++) {
+            channels[c][i] = view.getInt16(base + c * 2, true) / 32768;
+          }
+        }
+      } else {
+        throw new Error(`不支援的 WAV 編碼格式 (format=${audioFormat}, bits=${bitsPerSample})`);
+      }
+
+      return { sampleRate, numChannels, totalSamples, duration: totalSamples / sampleRate, channels };
+    }
+
+    function computeWaveformPeaks(channelData, buckets = 1600) {
+      const len = channelData.length;
+      const step = Math.max(1, Math.floor(len / buckets));
+      const peaks = new Float32Array(buckets);
+      const innerStep = Math.max(1, Math.floor(step / 32));
+      for (let i = 0; i < buckets; i++) {
+        let maxV = 0;
+        const base = i * step;
+        for (let j = 0; j < step && base + j < len; j += innerStep) {
+          const v = Math.abs(channelData[base + j]);
+          if (v > maxV) maxV = v;
+        }
+        peaks[i] = maxV;
+      }
+      return peaks;
+    }
+
+    function teardownAudioContext() {
+      if (state.audio.workletNode) {
+        try { state.audio.workletNode.disconnect(); } catch (_) {}
+        state.audio.workletNode = null;
+      }
+      if (state.audio.ctx) {
+        try { state.audio.ctx.close(); } catch (_) {}
+        state.audio.ctx = null;
+      }
+      state.audio.srcNode = null;
+      state.audio.gainNode = null;
+      state.audio.analyser = null;
+      state.audio.destNode = null;
+    }
+
+    async function initSampleMasterAudio(wavData) {
+      teardownAudioContext();
+      const AC = window.AudioContext || window.webkitAudioContext;
+      // AudioContext 取樣率強制鎖定與母帶一致，避免 44.1kHz <-> 48kHz 換算漂移
+      const ac = new AC({ sampleRate: wavData.sampleRate });
+      const blob = new Blob([WORKLET_PROCESSOR_CODE], { type: 'application/javascript' });
+      const modUrl = URL.createObjectURL(blob);
+      try {
+        await ac.audioWorklet.addModule(modUrl);
+      } finally {
+        URL.revokeObjectURL(modUrl);
+      }
+
+      const workletNode = new AudioWorkletNode(ac, 'sample-master-processor', {
+        numberOfInputs: 0,
+        numberOfOutputs: 1,
+        outputChannelCount: [Math.max(1, Math.min(2, wavData.numChannels))],
+      });
+      const gainNode = ac.createGain();
+      gainNode.gain.value = state.audio.volume;
+      const analyser = ac.createAnalyser();
+      analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = 0.78;
+      const dest = ac.createMediaStreamDestination();
+
+      workletNode.connect(gainNode);
+      gainNode.connect(analyser);
+      analyser.connect(ac.destination);
+      analyser.connect(dest);
+
+      workletNode.port.onmessage = (ev) => {
+        const msg = ev.data || {};
+        if (msg.type === 'anchor') {
+          state.audio.anchorSample = msg.sampleIndex;
+          state.audio.anchorFrame = msg.frame;
+          if (!msg.playing) state.audio.pausedSample = msg.sampleIndex;
+        } else if (msg.type === 'ended') {
+          state.audio.isPlaying = false;
+          state.audio.pausedSample = state.audio.totalSamples;
+          state.audio.anchorSample = state.audio.totalSamples;
+          $('btnPlayPause').textContent = '▶ 播放';
+          if (state.bgType === 'video' && state.bgMedia) state.bgMedia.pause();
+          if (state.recording.active) stopRecording();
+        }
+      };
+
+      state.audio.mode = 'master';
+      state.audio.ctx = ac;
+      state.audio.workletNode = workletNode;
+      state.audio.gainNode = gainNode;
+      state.audio.analyser = analyser;
+      state.audio.destNode = dest;
+      state.audio.freqData = new Uint8Array(analyser.frequencyBinCount);
+      state.audio.timeData = new Uint8Array(analyser.frequencyBinCount);
+      state.audio.sampleRate = wavData.sampleRate;
+      state.audio.totalSamples = wavData.totalSamples;
+      state.audio.duration = wavData.duration;
+      state.audio.anchorSample = 0;
+      state.audio.anchorFrame = 0;
+      state.audio.pausedSample = 0;
+      state.audio.isPlaying = false;
+
+      // 傳輸母帶 Float32Array 進 AudioWorklet 執行緒
+      const transferList = wavData.channels.map((ch) => ch.buffer);
+      workletNode.port.postMessage(
+        { type: 'load', channels: wavData.channels, totalSamples: wavData.totalSamples },
+        transferList
+      );
+      workletNode.port.postMessage({ type: 'rate', rate: state.audio.playbackRate });
+    }
+
+    function ensureFallbackAudioGraph() {
+      if (state.audio.ctx && state.audio.mode === 'fallback') return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const ac = new AC();
+      const src = ac.createMediaElementSource(state.audio.el);
+      const analyser = ac.createAnalyser();
+      analyser.fftSize = 1024;
+      analyser.smoothingTimeConstant = 0.78;
+      const dest = ac.createMediaStreamDestination();
+      src.connect(analyser);
+      analyser.connect(ac.destination);
+      analyser.connect(dest);
+
+      state.audio.ctx = ac;
+      state.audio.srcNode = src;
+      state.audio.analyser = analyser;
+      state.audio.destNode = dest;
+      state.audio.freqData = new Uint8Array(analyser.frequencyBinCount);
+      state.audio.timeData = new Uint8Array(analyser.frequencyBinCount);
+    }
+
+    // 單一時鐘：回傳「耳朵此刻聽到的母帶精準秒數」（扣掉輸出硬體延遲）
+    function getMasterTimeSec() {
+      if (state.audio.mode === 'master') {
+        const sr = state.audio.sampleRate || 48000;
+        if (!state.audio.isPlaying || !state.audio.ctx) {
+          return Math.max(0, Math.min(state.audio.duration, state.audio.pausedSample / sr));
+        }
+        let audibleCtxTime = state.audio.ctx.currentTime;
+        if (typeof state.audio.ctx.getOutputTimestamp === 'function') {
+          const ts = state.audio.ctx.getOutputTimestamp();
+          if (ts && ts.contextTime > 0 && ts.performanceTime > 0) {
+            const deltaSec = Math.max(0, (performance.now() - ts.performanceTime) / 1000);
+            audibleCtxTime = ts.contextTime + deltaSec;
+          }
+        }
+        const audibleFrame = audibleCtxTime * sr;
+        const deltaFrames = Math.max(0, audibleFrame - state.audio.anchorFrame);
+        const curSample = state.audio.anchorSample + deltaFrames * state.audio.playbackRate;
+        return Math.max(0, Math.min(state.audio.duration, curSample / sr));
+      }
+      if (state.audio.mode === 'fallback') {
+        return state.audio.el.currentTime || 0;
+      }
+      return 0;
+    }
+
+    function seekMasterSec(targetSec) {
+      const dur = state.audio.duration || 0;
+      const clamped = Math.max(0, Math.min(dur, targetSec));
+      if (state.audio.mode === 'master' && state.audio.workletNode) {
+        const targetSample = Math.round(clamped * state.audio.sampleRate);
+        state.audio.pausedSample = targetSample;
+        state.audio.anchorSample = targetSample;
+        if (state.audio.ctx) {
+          state.audio.anchorFrame = state.audio.ctx.currentTime * state.audio.sampleRate;
+        }
+        state.audio.workletNode.port.postMessage({ type: 'seek', sampleIndex: targetSample });
+      } else if (state.audio.mode === 'fallback' && state.audio.el.src) {
+        state.audio.el.currentTime = clamped;
+      }
+      syncBackgroundVideo(clamped, true);
+      drawTimeline();
+    }
+
+    // 背景影片自動追幀：大偏差 (>0.12s) 直接硬跳，小偏差用 playbackRate 0.95–1.05 平滑追齊
+    function syncBackgroundVideo(masterSec, forceSeek = false) {
+      if (state.bgType !== 'video' || !state.bgMedia) return;
+      const vid = state.bgMedia;
+      const vDur = vid.duration;
+      if (!isFinite(vDur) || vDur <= 0.05) return;
+
+      const targetT = ((masterSec % vDur) + vDur) % vDur;
+      let diff = targetT - vid.currentTime;
+      if (diff > vDur * 0.5) diff -= vDur;
+      else if (diff < -vDur * 0.5) diff += vDur;
+
+      const baseRate = state.audio.playbackRate || 1.0;
+      if (!state.audio.isPlaying) {
+        if (!vid.paused) vid.pause();
+        if (forceSeek || Math.abs(diff) > 0.04) {
+          try { vid.currentTime = targetT; } catch (_) {}
+        }
+        return;
+      }
+
+      if (vid.paused) vid.play().catch(() => {});
+      if (forceSeek || Math.abs(diff) > 0.12) {
+        try { vid.currentTime = targetT; } catch (_) {}
+        vid.playbackRate = baseRate;
+      } else {
+        const adj = Math.max(0.95, Math.min(1.05, 1.0 + diff * 0.65));
+        vid.playbackRate = baseRate * adj;
+      }
+    }
+
+    async function loadAudioFile(file) {
+      try {
+        if (state.audio.isPlaying) togglePlay();
+        const stem = file.name.replace(/\.[^.]+$/, '');
+        $('txtExportName').value = `${stem}_MV.mp4`;
+        $('audioNameBadge').textContent = `⏳ 正在解碼母帶：${file.name}...`;
+        const badge = $('masterClockBadge');
+
+        // 優先走本機 FFmpeg 32-bit Float WAV 母帶＋AudioWorklet 樣本級單一時鐘
+        if (state.backend.available && state.backend.ffmpeg && state.backend.ffmpeg.available && window.AudioWorkletNode) {
+          const q = new URLSearchParams({ filename: file.name });
+          const res = await fetch(`/api/audio/master?${q.toString()}`, { method: 'POST', body: file });
+          const meta = await res.json();
+          if (!meta.ok) throw new Error(meta.error || 'WAV 母帶建立失敗');
+
+          const wavRes = await fetch(meta.wav_url, { cache: 'no-store' });
+          if (!wavRes.ok) throw new Error('下載本機 WAV 母帶失敗');
+          const wavBuf = await wavRes.arrayBuffer();
+          const wavData = parseFloat32Wav(wavBuf);
+
+          // 直接從無損母帶第 0 聲道繪製波形（零重取樣誤差）
+          state.audio.peaks = computeWaveformPeaks(wavData.channels[0], 1600);
+          state.audio.masterId = meta.master_id;
+          state.audio.masterWavSha256 = meta.wav_sha256;
+          state.audio.masterPcmSha256 = meta.pcm_sha256;
+          state.audio.trimReport = meta.trim_report || '';
+
+          await initSampleMasterAudio(wavData);
+
+          $('audioNameBadge').textContent = `🎵 ${file.name}`;
+          if (badge) {
+            badge.classList.remove('hidden');
+            badge.textContent = `🔒 ${(wavData.sampleRate / 1000).toFixed(1)}kHz Float32 母帶 · ${meta.wav_sha256.slice(0, 8)}`;
+            badge.title = `${meta.trim_report}\nWAV SHA-256: ${meta.wav_sha256}\nPCM SHA-256: ${meta.pcm_sha256}\n總樣本數: ${wavData.totalSamples}`;
+          }
+          drawTimeline();
+          showToast(`已建立樣本級母帶：${file.name} (${fmtTime(wavData.duration)}) · ${meta.trim_report}`, 4200);
+          return;
+        }
+
+        // 純瀏覽器離線模式降級：沿用 <audio>
+        teardownAudioContext();
+        if (state.audio.objectUrl) URL.revokeObjectURL(state.audio.objectUrl);
+        state.audio.objectUrl = URL.createObjectURL(file);
+        state.audio.el.src = state.audio.objectUrl;
+        state.audio.el.load();
+        state.audio.mode = 'fallback';
+        state.audio.masterId = '';
+        state.audio.masterWavSha256 = '';
+        if (badge) badge.classList.add('hidden');
+        $('audioNameBadge').textContent = `🎵 ${file.name}`;
+
+        const arrBuf = await file.arrayBuffer();
+        const tmpCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const decoded = await tmpCtx.decodeAudioData(arrBuf);
+        state.audio.duration = decoded.duration;
+        state.audio.peaks = computeWaveformPeaks(decoded.getChannelData(0), 1600);
+        tmpCtx.close().catch(() => {});
+        drawTimeline();
+        showToast(`已載入音訊（瀏覽器離線模式）：${file.name} (${fmtTime(decoded.duration)})`);
+      } catch (err) {
+        $('audioNameBadge').textContent = '⚠ 音訊載入失敗，請重試';
+        showToast('音訊解碼失敗：' + err.message, 4000);
+      }
+    }
+
+    async function togglePlay() {
+      if (state.audio.mode === 'none') {
+        showToast('請先匯入音訊檔案 (MP3 / WAV)');
+        return;
+      }
+      if (state.audio.playStarting) {
+        cancelAudioStart();
+        return;
+      }
+      if (state.audio.mode === 'master') {
+        if (!state.audio.ctx || !state.audio.workletNode) return;
+        if (!state.audio.isPlaying) {
+          const myToken = ++state.audio.playToken;
+          state.audio.playStarting = true;
+          try {
+            if (state.audio.ctx.state === 'suspended') await state.audio.ctx.resume();
+            if (myToken !== state.audio.playToken || !state.audio.workletNode) return;
+            state.audio.workletNode.port.postMessage({ type: 'play' });
+            state.audio.isPlaying = true;
+            $('btnPlayPause').textContent = '⏸ 暫停';
+            syncBackgroundVideo(getMasterTimeSec(), true);
+          } catch (e) {
+            if (myToken !== state.audio.playToken) return;
+            state.audio.isPlaying = false;
+            $('btnPlayPause').textContent = '▶ 播放';
+            showToast('播放失敗：' + ((e && e.message) ? e.message : String(e || '未知錯誤')));
+          } finally {
+            if (myToken === state.audio.playToken) {
+              state.audio.playStarting = false;
+            }
+          }
+        } else {
+          state.audio.playToken += 1;
+          state.audio.pausedSample = Math.round(getMasterTimeSec() * state.audio.sampleRate);
+          state.audio.isPlaying = false;
+          state.audio.workletNode.port.postMessage({ type: 'pause' });
+          $('btnPlayPause').textContent = '▶ 播放';
+          if (state.bgType === 'video' && state.bgMedia) state.bgMedia.pause();
+        }
+        return;
+      }
+
+      // Fallback 模式
+      if (!state.audio.isPlaying && state.audio.el.paused) {
+        const myToken = ++state.audio.playToken;
+        state.audio.playStarting = true;
+        try {
+          ensureFallbackAudioGraph();
+          if (state.audio.ctx && state.audio.ctx.state === 'suspended') await state.audio.ctx.resume();
+          if (myToken !== state.audio.playToken) return;
+          await state.audio.el.play();
+          if (myToken !== state.audio.playToken) {
+            if (!state.audio.isPlaying && !state.audio.playStarting) {
+              try { state.audio.el.pause(); } catch (_) {}
+            }
+            return;
+          }
+          state.audio.isPlaying = true;
+          $('btnPlayPause').textContent = '⏸ 暫停';
+          syncBackgroundVideo(getMasterTimeSec(), true);
+        } catch (e) {
+          if (myToken !== state.audio.playToken) return;
+          state.audio.isPlaying = false;
+          $('btnPlayPause').textContent = '▶ 播放';
+          showToast('播放失敗：' + ((e && e.message) ? e.message : String(e || '未知錯誤')));
+        } finally {
+          if (myToken === state.audio.playToken) {
+            state.audio.playStarting = false;
+          }
+        }
+      } else {
+        state.audio.playToken += 1;
+        state.audio.el.pause();
+        state.audio.isPlaying = false;
+        $('btnPlayPause').textContent = '▶ 播放';
+        if (state.bgType === 'video' && state.bgMedia) state.bgMedia.pause();
+      }
+    }
+
+    function cancelAudioStart() {
+      state.audio.playToken += 1;
+      state.audio.playStarting = false;
+      if (state.audio.mode === 'fallback' && state.audio.el) {
+        try { state.audio.el.pause(); } catch (_) {}
+      }
+      state.audio.isPlaying = false;
+      $('btnPlayPause').textContent = '▶ 播放';
+      if (state.bgType === 'video' && state.bgMedia) state.bgMedia.pause();
+    }
+
+    function stopAudioPlaybackSync() {
+      if (state.audio.playStarting) {
+        cancelAudioStart();
+        return;
+      }
+      if (state.audio.mode === 'master') {
+        if (state.audio.isPlaying) {
+          state.audio.playToken += 1;
+          state.audio.pausedSample = Math.round(getMasterTimeSec() * state.audio.sampleRate);
+          state.audio.isPlaying = false;
+          if (state.audio.workletNode) {
+            state.audio.workletNode.port.postMessage({ type: 'pause' });
+          }
+          $('btnPlayPause').textContent = '▶ 播放';
+          if (state.bgType === 'video' && state.bgMedia) state.bgMedia.pause();
+        }
+      } else if (state.audio.mode === 'fallback') {
+        if (state.audio.isPlaying || (state.audio.el && !state.audio.el.paused)) {
+          state.audio.playToken += 1;
+          try { state.audio.el.pause(); } catch (_) {}
+          state.audio.isPlaying = false;
+          $('btnPlayPause').textContent = '▶ 播放';
+          if (state.bgType === 'video' && state.bgMedia) state.bgMedia.pause();
+        }
+      }
+    }
+
+    state.audio.el.addEventListener('ended', () => {
+      if (state.audio.mode !== 'fallback') return;
+      state.audio.isPlaying = false;
+      $('btnPlayPause').textContent = '▶ 播放';
+      if (state.bgType === 'video' && state.bgMedia) state.bgMedia.pause();
+      if (state.recording.active) stopRecording();
+    });
+
+    // 3. 背景圖片 / 影片載入
+    function loadBgFile(file) {
+      const url = URL.createObjectURL(file);
+      if (file.type.startsWith('video/') || /\.(mp4|webm)$/i.test(file.name)) {
+        const vid = document.createElement('video');
+        vid.src = url;
+        vid.loop = true;
+        vid.muted = true;
+        vid.playsInline = true;
+        vid.onloadeddata = () => {
+          state.bgMedia = vid;
+          state.bgType = 'video';
+          vid.play().catch(() => {});
+          showToast(`已套用動態背景影片：${file.name}`);
+        };
+      } else {
+        const img = new Image();
+        img.onload = () => {
+          state.bgMedia = img;
+          state.bgType = 'image';
+          showToast(`已套用背景圖片：${file.name}`);
+        };
+        img.src = url;
+      }
+    }
+
+    // 4. SRT / LRC 字幕解析與列表
+    function parseSubtitles(text) {
+      const items = [];
+      const clean = text.replace(/\r/g, '').trim();
+      if (/\d{2}:\d{2}:\d{2}[,.]\d{3}\s*-->\s*\d{2}:\d{2}:\d{2}[,.]\d{3}/.test(clean)) {
+        const blocks = clean.split(/\n{2,}/);
+        const toSec = (h, m, s, ms) => (+h) * 3600 + (+m) * 60 + (+s) + (+ms) / 1000;
+        for (const blk of blocks) {
+          const lines = blk.split('\n').map((l) => l.trim()).filter(Boolean);
+          const idx = lines.findIndex((l) => l.includes('-->'));
+          if (idx === -1) continue;
+          const m = lines[idx].match(/(\d{2}):(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*(\d{2}):(\d{2}):(\d{2})[,.](\d{3})/);
+          if (!m) continue;
+          const txt = lines.slice(idx + 1).join('\n');
+          if (txt) items.push({ start: toSec(m[1], m[2], m[3], m[4]), end: toSec(m[5], m[6], m[7], m[8]), text: txt });
+        }
+      } else {
+        const lines = clean.split('\n');
+        const raw = [];
+        for (const line of lines) {
+          const matches = [...line.matchAll(/\[(\d{1,2}):(\d{2})(?:\.(\d{1,3}))?\]/g)];
+          const lyric = line.replace(/\[[^\]]+\]/g, '').trim();
+          for (const m of matches) {
+            const ms = m[3] ? parseInt(m[3].padEnd(3, '0'), 10) : 0;
+            raw.push({ start: (+m[1]) * 60 + (+m[2]) + ms / 1000, text: lyric });
+          }
+        }
+        raw.sort((a, b) => a.start - b.start);
+        for (let i = 0; i < raw.length; i++) {
+          if (!raw[i].text) continue;
+          const end = i + 1 < raw.length ? Math.min(raw[i + 1].start, raw[i].start + 8) : raw[i].start + 4;
+          items.push({ start: raw[i].start, end: Math.max(raw[i].start + 0.5, end), text: raw[i].text });
+        }
+      }
+      return items.sort((a, b) => a.start - b.start);
+    }
+
+    function renderSubList() {
+      const box = $('subListBox');
+      $('subCountLbl').textContent = state.sub.items.length;
+      if (!state.sub.items.length) {
+        box.innerHTML = '<div class="text-[0.76rem] text-purple-300/60 text-center py-4">尚未匯入歌詞，可點上方「匯入字幕」(.srt / .lrc) 或直接新增</div>';
+        drawTimeline();
+        return;
+      }
+      box.innerHTML = '';
+      state.sub.items.forEach((it, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center gap-1.5 p-1.5 rounded bg-black/50 border border-purple-400/20 text-[0.76rem]';
+        row.innerHTML = `
+          <button class="px-1.5 py-0.5 rounded bg-purple-500/25 text-amber-200 font-mono shrink-0" title="跳轉至此時間">${fmtTime(it.start)}</button>
+          <input type="text" value="${it.text.replace(/"/g, '&quot;')}" class="flex-1 min-w-0 bg-transparent text-white outline-none border-b border-transparent focus:border-purple-400" />
+          <button class="text-red-300 hover:text-red-100 px-1 shrink-0" title="刪除此句">✕</button>
+        `;
+        row.children[0].addEventListener('click', () => {
+          if (state.audio.mode !== 'none') seekMasterSec(it.start);
+        });
+        row.children[1].addEventListener('input', (e) => { it.text = e.target.value; });
+        row.children[2].addEventListener('click', () => {
+          state.sub.items.splice(idx, 1);
+          renderSubList();
+        });
+        box.appendChild(row);
+      });
+      drawTimeline();
+    }
+
+    // 5. 粒子系統初始化與更新
+    const particles = [];
+    for (let i = 0; i < 180; i++) {
+      particles.push({
+        x: Math.random() * 1920,
+        y: Math.random() * 1080,
+        r: 1.5 + Math.random() * 4.5,
+        vx: (Math.random() - 0.5) * 0.8,
+        vy: -(0.3 + Math.random() * 1.1),
+        phase: Math.random() * Math.PI * 2,
+        angle: Math.random() * Math.PI * 2,
+        dist: 120 + Math.random() * 760,
+        colorIdx: i % 3,
+      });
+    }
+
+    function drawParticles(theme, wallSec, bass) {
+      if (!state.fx.particles || state.fx.particleCount <= 0) return;
+      const count = Math.min(particles.length, state.fx.particleCount);
+      const type = state.fx.particleType;
+      const palette = [theme.c1, theme.c2, theme.c3];
+
+      ctx.save();
+      for (let i = 0; i < count; i++) {
+        const p = particles[i];
+        const col = palette[p.colorIdx];
+        const twinkle = 0.45 + 0.55 * Math.sin(wallSec * 2.4 + p.phase);
+
+        if (type === 'orbit') {
+          p.angle += (0.003 + bass * 0.012) * (i % 2 === 0 ? 1 : -0.7);
+          p.x = state.fx.polarX + Math.cos(p.angle) * p.dist;
+          p.y = state.fx.polarY + Math.sin(p.angle) * p.dist * 0.62;
+        } else if (type === 'meteor') {
+          p.x -= 6.5 + p.r * 1.6;
+          p.y += 3.2 + p.r * 0.8;
+          if (p.x < -80 || p.y > 1160) { p.x = 1920 + Math.random() * 400; p.y = -60 + Math.random() * 600; }
+        } else if (type === 'snow') {
+          p.x += Math.sin(wallSec + p.phase) * 0.8;
+          p.y += 0.9 + p.r * 0.35;
+          if (p.y > 1100) { p.y = -20; p.x = Math.random() * 1920; }
+        } else {
+          p.x += p.vx + Math.sin(wallSec * 0.7 + p.phase) * 0.35;
+          p.y += p.vy * (1 + bass * 0.8);
+          if (p.y < -30) { p.y = 1110; p.x = Math.random() * 1920; }
+          if (p.x < -30) p.x = 1950;
+          if (p.x > 1950) p.x = -30;
+        }
+
+        if (type === 'meteor') {
+          const grad = ctx.createLinearGradient(p.x, p.y, p.x + 70, p.y - 35);
+          grad.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},${(0.85 * twinkle).toFixed(2)})`);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = Math.max(1.2, p.r * 0.5);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x + 70, p.y - 35);
+          ctx.stroke();
+        } else if (type === 'stars') {
+          const s = p.r * (2.2 + bass * 1.4);
+          ctx.fillStyle = `rgba(${col[0]},${col[1]},${col[2]},${(0.82 * twinkle).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y - s);
+          ctx.quadraticCurveTo(p.x, p.y, p.x + s, p.y);
+          ctx.quadraticCurveTo(p.x, p.y, p.x, p.y + s);
+          ctx.quadraticCurveTo(p.x, p.y, p.x - s, p.y);
+          ctx.quadraticCurveTo(p.x, p.y, p.x, p.y - s);
+          ctx.fill();
+        } else {
+          const rad = type === 'bokeh' ? p.r * (3.2 + bass * 1.5) : p.r * 1.3;
+          const grad = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, rad);
+          grad.addColorStop(0, `rgba(${col[0]},${col[1]},${col[2]},${(0.65 * twinkle).toFixed(2)})`);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.restore();
+    }
+
+    // 6. 獨立隱藏式互動方塊定義與命中檢測
+    function getHitboxes() {
+      const boxes = [];
+      const fx = state.fx;
+      const coreR = Math.max(140, (Number(fx.starSize) || 130) * 1.55);
+
+      if (fx.starGlint || fx.polar || fx.halo || fx.wings) {
+        boxes.push({
+          id: 'core', label: '✦ 四芒星 / 圓環 / 雙翼', tab: 'fx',
+          x: fx.polarX - coreR, y: fx.polarY - coreR, w: coreR * 2, h: coreR * 2,
+          getPos: () => ({ x: fx.polarX, y: fx.polarY }),
+          setPos: (nx, ny) => {
+            fx.polarX = Math.round(Math.max(100, Math.min(1820, nx)));
+            fx.polarY = Math.round(Math.max(100, Math.min(980, ny)));
+            $('rngPolarX').value = fx.polarX; $('valPolarX').textContent = fx.polarX;
+            $('rngPolarY').value = fx.polarY; $('valPolarY').textContent = fx.polarY;
+          },
+        });
+      }
+      if (fx.ribbon) {
+        boxes.push({
+          id: 'ribbon', label: '〰 流光雙波絲帶', tab: 'fx',
+          x: 120, y: fx.ribbonY - 90, w: 1680, h: 180,
+          getPos: () => ({ x: 960, y: fx.ribbonY }),
+          setPos: (_nx, ny) => { fx.ribbonY = Math.round(Math.max(120, Math.min(980, ny))); },
+        });
+      }
+      if (fx.horizon) {
+        boxes.push({
+          id: 'horizon', label: '▂▄▆ 地平線星鏡音柱', tab: 'fx',
+          x: 140, y: fx.horizonY - 120, w: 1640, h: 200,
+          getPos: () => ({ x: 960, y: fx.horizonY }),
+          setPos: (_nx, ny) => { fx.horizonY = Math.round(Math.max(200, Math.min(1020, ny))); },
+        });
+      }
+      if (state.sub.show) {
+        boxes.push({
+          id: 'sub', label: '📝 歌詞字幕區', tab: 'sub',
+          x: state.sub.x - 560, y: state.sub.y - Math.max(55, state.sub.size * 0.9),
+          w: 1120, h: Math.max(110, state.sub.size * 1.8),
+          getPos: () => ({ x: state.sub.x, y: state.sub.y }),
+          setPos: (nx, ny) => {
+            state.sub.x = Math.round(Math.max(200, Math.min(1720, nx)));
+            state.sub.y = Math.round(Math.max(120, Math.min(1030, ny)));
+            $('rngSubY').value = state.sub.y;
+            $('valSubY').textContent = state.sub.y;
+          },
+        });
+      }
+      if (state.title.show) {
+        boxes.push({
+          id: 'title', label: '🏷 片頭主標題', tab: 'title',
+          x: state.title.x - 420, y: state.title.y - Math.max(60, state.title.size * 0.9),
+          w: 840, h: Math.max(130, state.title.size * 2.1),
+          getPos: () => ({ x: state.title.x, y: state.title.y }),
+          setPos: (nx, ny) => {
+            state.title.x = Math.round(Math.max(150, Math.min(1770, nx)));
+            state.title.y = Math.round(Math.max(80, Math.min(960, ny)));
+            $('rngTitleX').value = state.title.x; $('valTitleX').textContent = state.title.x;
+            $('rngTitleY').value = state.title.y; $('valTitleY').textContent = state.title.y;
+          },
+        });
+      }
+      return boxes;
+    }
+
+    function hitTestBox(px, py) {
+      const boxes = getHitboxes();
+      for (let i = boxes.length - 1; i >= 0; i--) {
+        const b = boxes[i];
+        if (px >= b.x && px <= b.x + b.w && py >= b.y && py <= b.y + b.h) return b;
+      }
+      return null;
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tabName);
+      });
+      ['fx', 'sub', 'title', 'export'].forEach((t) => {
+        const el = $('tab-' + t);
+        if (el) el.classList.toggle('hidden', t !== tabName);
+      });
+    }
+
+    function drawHitboxOverlay() {
+      if (state.recording.active) return;
+      const boxes = getHitboxes();
+      ctx.save();
+      for (const b of boxes) {
+        const isActive = state.ui.activeHitbox === b.id;
+        const isHover = state.ui.hoverHitbox === b.id;
+        if (!state.ui.showHitboxes && !isActive && !isHover) continue;
+
+        ctx.strokeStyle = isActive ? '#FFE6A3' : (isHover ? '#E082FF' : 'rgba(192,132,252,0.55)');
+        ctx.lineWidth = isActive ? 3 : 2;
+        ctx.setLineDash(isActive ? [] : [10, 8]);
+        ctx.strokeRect(b.x, b.y, b.w, b.h);
+        ctx.fillStyle = isActive ? 'rgba(255,230,163,0.08)' : 'rgba(192,132,252,0.06)';
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+
+        ctx.setLineDash([]);
+        ctx.font = '600 22px "Noto Sans TC", sans-serif';
+        const tw = ctx.measureText(b.label).width + 24;
+        const lx = Math.max(8, Math.min(1912 - tw, b.x));
+        const ly = Math.max(36, b.y - 8);
+        ctx.fillStyle = 'rgba(12, 8, 26, 0.86)';
+        ctx.fillRect(lx, ly - 28, tw, 32);
+        ctx.fillStyle = isActive ? '#FFE6A3' : '#f4f0ff';
+        ctx.fillText(b.label, lx + 12, ly - 5);
+      }
+      ctx.restore();
+    }
+
+    // 7. 舞台主渲染迴圈 (1920x1080 @ 60fps)
+    let smoothBass = 0;
+
+    function getAudioMetrics(wallSec) {
+      const bins = 128;
+      const arr = new Float32Array(bins);
+      let bass = 0;
+
+      if (state.audio.analyser && state.audio.isPlaying && state.audio.freqData) {
+        state.audio.analyser.getByteFrequencyData(state.audio.freqData);
+        const fd = state.audio.freqData;
+        for (let i = 0; i < bins; i++) arr[i] = fd[i] / 255;
+        let sum = 0;
+        for (let i = 0; i < 12; i++) sum += arr[i];
+        bass = sum / 12;
+      } else {
+        // 待機柔和呼吸波形（未播歌也能即時預覽調整視覺特效）
+        for (let i = 0; i < bins; i++) {
+          const w1 = Math.sin(wallSec * 2.2 + i * 0.22) * 0.5 + 0.5;
+          const w2 = Math.cos(wallSec * 1.5 - i * 0.14) * 0.5 + 0.5;
+          arr[i] = (0.14 + 0.28 * w1 * w2) * Math.exp(-i / 90);
+        }
+        bass = 0.16 + 0.08 * Math.sin(wallSec * 2.6);
+      }
+      smoothBass += (bass - smoothBass) * 0.24;
+      return { freq: arr, bass: smoothBass };
+    }
+
+    function drawBackground(theme, bass) {
+      const w = 1920, h = 1080;
+      const zoom = state.fx.beatZoom ? (1 + bass * 0.045) : 1;
+
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-w / 2, -h / 2);
+
+      const bgGrad = ctx.createRadialGradient(w * 0.5, h * 0.45, 80, w * 0.5, h * 0.5, w * 0.72);
+      bgGrad.addColorStop(0, theme.bg1);
+      bgGrad.addColorStop(1, theme.bg2);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      if (state.bgMedia) {
+        const mw = state.bgType === 'video' ? state.bgMedia.videoWidth : state.bgMedia.naturalWidth;
+        const mh = state.bgType === 'video' ? state.bgMedia.videoHeight : state.bgMedia.naturalHeight;
+        if (mw > 0 && mh > 0) {
+          const scale = state.bgFit === 'cover' ? Math.max(w / mw, h / mh) : Math.min(w / mw, h / mh);
+          const dw = mw * scale, dh = mh * scale;
+          ctx.filter = `brightness(${state.bgBright}%)`;
+          ctx.drawImage(state.bgMedia, (w - dw) / 2, (h - dh) / 2, dw, dh);
+          ctx.filter = 'none';
+        }
+      }
+      ctx.restore();
+
+      if (state.vignette > 0) {
+        const vig = ctx.createRadialGradient(w / 2, h / 2, h * 0.28, w / 2, h / 2, w * 0.65);
+        vig.addColorStop(0, 'rgba(0,0,0,0)');
+        vig.addColorStop(1, `rgba(4,2,10,${(state.vignette / 100).toFixed(2)})`);
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      if (state.fx.beatFlash && bass > 0.35) {
+        ctx.fillStyle = `rgba(${theme.c2[0]},${theme.c2[1]},${theme.c2[2]},${((bass - 0.35) * 0.28).toFixed(3)})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+    }
+
+    function drawAudioVisuals(theme, freq, bass, wallSec) {
+      const fx = state.fx;
+      const cx = fx.polarX, cy = fx.polarY;
+      const baseSz = Number(fx.starSize) || 130;
+      const pulse = 1 + bass * 0.36 + 0.05 * Math.sin(wallSec * 2.8);
+      const bars = Math.max(24, Math.min(128, fx.bars));
+      const amp = fx.amp;
+
+      // 方案 C：脈動低音光環（與星芒同步縮放）
+      let outerRingR = 0;
+      if (fx.halo) {
+        const r1 = baseSz * 1.18 * pulse;
+        const r2 = baseSz * 1.48 * (1 + bass * 0.45);
+        outerRingR = Math.max(outerRingR, r2);
+        ctx.save();
+        ctx.strokeStyle = `rgba(${theme.c2[0]},${theme.c2[1]},${theme.c2[2]},0.72)`;
+        ctx.lineWidth = 3.2;
+        ctx.shadowColor = `rgba(${theme.c2[0]},${theme.c2[1]},${theme.c2[2]},0.85)`;
+        ctx.shadowBlur = 18;
+        ctx.beginPath(); ctx.arc(cx, cy, r1, 0, Math.PI * 2); ctx.stroke();
+
+        ctx.strokeStyle = `rgba(${theme.c1[0]},${theme.c1[1]},${theme.c1[2]},0.45)`;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, r2, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
+      // 方案 A：極座標星環音波（與星芒同步縮放）
+      if (fx.polar) {
+        const ringR = baseSz * 1.32 * (1 + bass * 0.22);
+        outerRingR = Math.max(outerRingR, ringR + 18);
+        ctx.save();
+        ctx.translate(cx, cy);
+        for (let i = 0; i < bars; i++) {
+          const ang = (i / bars) * Math.PI * 2 - Math.PI / 2;
+          const v = freq[i % 96] * 115 * amp;
+          const x1 = Math.cos(ang) * ringR;
+          const y1 = Math.sin(ang) * ringR;
+          const x2 = Math.cos(ang) * (ringR + 8 + v);
+          const y2 = Math.sin(ang) * (ringR + 8 + v);
+          const mix = i / bars;
+          const c = mix < 0.5 ? theme.c1 : theme.c2;
+          ctx.strokeStyle = `rgba(${c[0]},${c[1]},${c[2]},0.88)`;
+          ctx.lineWidth = Math.max(2.5, (420 / bars));
+          ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 方案 E：中心對稱雙翼光譜（開啟圓環時緊貼圓環邊緣；只開星芒貼星芒；兩者皆關時正中央無縫接上）
+      if (fx.wings) {
+        const wingBars = Math.floor(bars / 2);
+        const step = 15;
+        let innerGap = 0;
+        if (fx.halo || fx.polar) {
+          innerGap = outerRingR + 22;
+        } else if (fx.starGlint) {
+          innerGap = baseSz * pulse + 22;
+        } else {
+          innerGap = step * 0.5;
+        }
+
+        ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 6.5;
+        for (let i = 0; i < wingBars; i++) {
+          const v = Math.max(8, freq[i % 96] * 135 * amp);
+          const offset = innerGap + i * step;
+          const grad = ctx.createLinearGradient(0, cy - v, 0, cy + v);
+          grad.addColorStop(0, `rgba(${theme.c3[0]},${theme.c3[1]},${theme.c3[2]},0.92)`);
+          grad.addColorStop(0.5, `rgba(${theme.c2[0]},${theme.c2[1]},${theme.c2[2]},0.95)`);
+          grad.addColorStop(1, `rgba(${theme.c1[0]},${theme.c1[1]},${theme.c1[2]},0.92)`);
+          ctx.strokeStyle = grad;
+
+          // 右翼
+          ctx.beginPath(); ctx.moveTo(cx + offset, cy - v); ctx.lineTo(cx + offset, cy + v); ctx.stroke();
+          // 左翼
+          ctx.beginPath(); ctx.moveTo(cx - offset, cy - v); ctx.lineTo(cx - offset, cy + v); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 方案 B：流光雙波絲帶
+      if (fx.ribbon) {
+        const ry = fx.ribbonY;
+        ctx.save();
+        for (let layer = 0; layer < 2; layer++) {
+          const col = layer === 0 ? theme.c2 : theme.c3;
+          ctx.strokeStyle = `rgba(${col[0]},${col[1]},${col[2]},${layer === 0 ? 0.78 : 0.55})`;
+          ctx.lineWidth = layer === 0 ? 4 : 2.5;
+          ctx.shadowColor = `rgba(${col[0]},${col[1]},${col[2]},0.75)`;
+          ctx.shadowBlur = 14;
+          ctx.beginPath();
+          const pts = 64;
+          for (let i = 0; i <= pts; i++) {
+            const x = 140 + (1640 * i) / pts;
+            const env = Math.sin((i / pts) * Math.PI);
+            const fv = freq[Math.floor((i / pts) * 64)] || 0;
+            const wave = Math.sin(wallSec * (3.2 + layer) + i * 0.35) * (24 + fv * 85 * amp) * env;
+            const y = ry + wave * (layer === 0 ? 1 : -0.8);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 方案 D：地平線星鏡音柱
+      if (fx.horizon) {
+        const hy = fx.horizonY;
+        const wSpan = 1600;
+        const startX = (1920 - wSpan) / 2;
+        const bw = (wSpan / bars) * 0.62;
+        ctx.save();
+        for (let i = 0; i < bars; i++) {
+          const v = Math.max(6, freq[i % 96] * 140 * amp);
+          const x = startX + (wSpan / bars) * i;
+          const grad = ctx.createLinearGradient(x, hy - v, x, hy + v * 0.45);
+          grad.addColorStop(0, `rgba(${theme.c3[0]},${theme.c3[1]},${theme.c3[2]},0.95)`);
+          grad.addColorStop(0.65, `rgba(${theme.c2[0]},${theme.c2[1]},${theme.c2[2]},0.88)`);
+          grad.addColorStop(1, `rgba(${theme.c1[0]},${theme.c1[1]},${theme.c1[2]},0.25)`);
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, hy - v, bw, v);
+          ctx.fillRect(x, hy + 4, bw, v * 0.38);
+        }
+        ctx.restore();
+      }
+
+      // 超大凹弧流光四芒星（預設點亮）
+      if (fx.starGlint) {
+        const sz = baseSz * (1 + bass * 0.42 + 0.08 * Math.sin(wallSec * 2.8));
+        const rot = wallSec * (Number(fx.starSpinSpeed) || 0);
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+
+        const halo = ctx.createRadialGradient(0, 0, sz * 0.05, 0, 0, sz * 1.45);
+        halo.addColorStop(0, 'rgba(255, 250, 232, 0.72)');
+        halo.addColorStop(0.28, `rgba(${theme.c2[0]},${theme.c2[1]},${theme.c2[2]},0.36)`);
+        halo.addColorStop(0.65, `rgba(${theme.c1[0]},${theme.c1[1]},${theme.c1[2]},0.12)`);
+        halo.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath(); ctx.arc(0, 0, sz * 1.45, 0, Math.PI * 2); ctx.fill();
+
+        const drawConcaveStar = (rOut, rPinch, fill) => {
+          ctx.fillStyle = fill;
+          ctx.beginPath();
+          ctx.moveTo(0, -rOut);
+          ctx.quadraticCurveTo(rPinch, -rPinch, rOut, 0);
+          ctx.quadraticCurveTo(rPinch, rPinch, 0, rOut);
+          ctx.quadraticCurveTo(-rPinch, rPinch, -rOut, 0);
+          ctx.quadraticCurveTo(-rPinch, -rPinch, 0, -rOut);
+          ctx.closePath();
+          ctx.fill();
+        };
+
+        ctx.save();
+        ctx.rotate(Math.PI / 4);
+        ctx.shadowColor = `rgba(${theme.c2[0]},${theme.c2[1]},${theme.c2[2]},0.9)`;
+        ctx.shadowBlur = 24;
+        drawConcaveStar(sz * 0.56, sz * 0.06, `rgba(${theme.c2[0]},${theme.c2[1]},${theme.c2[2]},0.58)`);
+        ctx.restore();
+
+        ctx.shadowColor = `rgba(${theme.c3[0]},${theme.c3[1]},${theme.c3[2]},0.95)`;
+        ctx.shadowBlur = 32;
+        drawConcaveStar(sz, sz * 0.085, 'rgba(255, 248, 224, 0.94)');
+        drawConcaveStar(sz * 0.62, sz * 0.055, '#ffffff');
+        ctx.restore();
+      }
+    }
+
+    function drawTitlesAndSubtitles(theme, curTime) {
+      // 片頭標題
+      if (state.title.show && (state.title.dur === 0 || curTime <= state.title.dur)) {
+        let alpha = 1;
+        if (state.title.dur > 0 && curTime > state.title.dur - 1) {
+          alpha = Math.max(0, state.title.dur - curTime);
+        }
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `800 ${state.title.size}px "Cinzel", "Noto Serif TC", serif`;
+        ctx.shadowColor = `rgba(${theme.c2[0]},${theme.c2[1]},${theme.c2[2]},0.85)`;
+        ctx.shadowBlur = 22;
+        ctx.fillStyle = '#fff8dc';
+        ctx.fillText(state.title.main || '', state.title.x, state.title.y);
+
+        if (state.title.sub) {
+          ctx.font = `600 ${Math.round(state.title.size * 0.4)}px "Montserrat", "Noto Sans TC", sans-serif`;
+          ctx.shadowBlur = 12;
+          ctx.fillStyle = `rgba(${theme.c3[0]},${theme.c3[1]},${theme.c3[2]},0.92)`;
+          ctx.fillText(state.title.sub, state.title.x, state.title.y + state.title.size * 0.78);
+        }
+        ctx.restore();
+      }
+
+      // 歌詞字幕
+      if (state.sub.show && state.sub.items.length > 0) {
+        const cur = state.sub.items.find((it) => curTime >= it.start && curTime <= it.end);
+        if (cur) {
+          const elapsed = curTime - cur.start;
+          const remain = cur.end - curTime;
+          const fadeIn = Math.min(1, elapsed / 0.25);
+          const fadeOut = Math.min(1, remain / 0.2);
+          const alpha = state.sub.anim === 'none' ? 1 : Math.max(0, Math.min(fadeIn, fadeOut));
+          const dy = state.sub.anim === 'fadeUp' ? (1 - fadeIn) * 24 : 0;
+          const sc = state.sub.anim === 'scale' ? (0.92 + 0.08 * fadeIn) : 1;
+
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.translate(state.sub.x, state.sub.y + dy);
+          ctx.scale(sc, sc);
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = `700 ${state.sub.size}px ${state.sub.font}`;
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = Math.max(4, state.sub.size * 0.14);
+          ctx.strokeStyle = state.sub.stroke;
+          ctx.shadowColor = state.sub.glow;
+          ctx.shadowBlur = 18;
+
+          const lines = cur.text.split('\n');
+          const lh = state.sub.size * 1.28;
+          lines.forEach((line, idx) => {
+            const ly = (idx - (lines.length - 1) / 2) * lh;
+            ctx.strokeText(line, 0, ly);
+            ctx.fillStyle = state.sub.fill;
+            ctx.fillText(line, 0, ly);
+          });
+          ctx.restore();
+        }
+      }
+    }
+
+    function drawSafeGuide() {
+      if (!state.ui.safeGuide || state.recording.active) return;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255, 230, 163, 0.35)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([12, 10]);
+      ctx.strokeRect(96, 54, 1728, 972);
+      ctx.beginPath();
+      ctx.moveTo(960, 0); ctx.lineTo(960, 1080);
+      ctx.moveTo(0, 540); ctx.lineTo(1920, 540);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 8. 底部 PCM 波形與字幕時間軸繪製與拖曳跳轉
+    function drawTimeline() {
+      const vw = tlViewport.clientWidth || 800;
+      const vh = tlViewport.clientHeight || 110;
+      const zoom = state.ui.timelineZoom || 1;
+      const w = Math.max(vw, Math.round(vw * zoom));
+      const h = Math.max(72, vh);
+      if (tlCanvas.width !== w || tlCanvas.height !== h) {
+        tlCanvas.width = w;
+        tlCanvas.height = h;
+      }
+
+      const dur = state.audio.duration || state.audio.el.duration || 60;
+      const cur = getMasterTimeSec();
+
+      tlCtx.clearRect(0, 0, w, h);
+      tlCtx.fillStyle = '#070511';
+      tlCtx.fillRect(0, 0, w, h);
+
+      // 刻度尺
+      tlCtx.fillStyle = 'rgba(192,132,252,0.12)';
+      tlCtx.fillRect(0, 0, w, 22);
+      const stepSec = Math.max(1, Math.round((dur / (w / 90))));
+      tlCtx.font = '11px monospace';
+      tlCtx.fillStyle = '#c4b5fd';
+      for (let s = 0; s <= dur; s += stepSec) {
+        const x = (s / dur) * w;
+        tlCtx.strokeStyle = 'rgba(192,132,252,0.22)';
+        tlCtx.beginPath(); tlCtx.moveTo(x, 0); tlCtx.lineTo(x, h); tlCtx.stroke();
+        tlCtx.fillText(fmtTime(s).slice(0, 5), x + 4, 14);
+      }
+
+      // PCM 波形
+      const waveTop = 26, waveH = Math.max(24, h - 54);
+      const midY = waveTop + waveH / 2;
+      if (state.audio.peaks) {
+        const peaks = state.audio.peaks;
+        const grad = tlCtx.createLinearGradient(0, waveTop, 0, waveTop + waveH);
+        grad.addColorStop(0, '#e082ff');
+        grad.addColorStop(0.5, '#7b68ee');
+        grad.addColorStop(1, '#ffe6a3');
+        tlCtx.fillStyle = grad;
+        for (let x = 0; x < w; x += 2) {
+          const idx = Math.min(peaks.length - 1, Math.floor((x / w) * peaks.length));
+          const bh = Math.max(2, peaks[idx] * (waveH * 0.92));
+          tlCtx.fillRect(x, midY - bh / 2, 1.5, bh);
+        }
+      } else {
+        tlCtx.fillStyle = 'rgba(196,181,253,0.35)';
+        tlCtx.font = '13px "Noto Sans TC", sans-serif';
+        tlCtx.textAlign = 'center';
+        tlCtx.fillText('匯入 MP3 / WAV 音訊後將顯示 PCM 波形，點擊時間軸即可精準跳轉', w / 2, midY + 4);
+        tlCtx.textAlign = 'left';
+      }
+
+      // 字幕區塊軌道
+      const subY = h - 24;
+      tlCtx.fillStyle = 'rgba(255,255,255,0.04)';
+      tlCtx.fillRect(0, subY, w, 20);
+      for (const it of state.sub.items) {
+        const x1 = (it.start / dur) * w;
+        const x2 = Math.max(x1 + 6, (it.end / dur) * w);
+        tlCtx.fillStyle = 'rgba(224,130,255,0.38)';
+        tlCtx.fillRect(x1, subY + 2, x2 - x1, 16);
+        tlCtx.strokeStyle = 'rgba(255,230,163,0.65)';
+        tlCtx.strokeRect(x1, subY + 2, x2 - x1, 16);
+      }
+
+      // 播放頭紅金指針
+      const px = Math.max(0, Math.min(w, (cur / dur) * w));
+      tlCtx.strokeStyle = '#ffe6a3';
+      tlCtx.lineWidth = 2;
+      tlCtx.beginPath(); tlCtx.moveTo(px, 0); tlCtx.lineTo(px, h); tlCtx.stroke();
+      tlCtx.fillStyle = '#ffe6a3';
+      tlCtx.beginPath(); tlCtx.moveTo(px - 6, 0); tlCtx.lineTo(px + 6, 0); tlCtx.lineTo(px, 10); tlCtx.closePath(); tlCtx.fill();
+    }
+
+    let tlDragging = false;
+    function seekTimelineAtClientX(clientX) {
+      const rect = tlCanvas.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      const dur = state.audio.duration || state.audio.el.duration || 0;
+      if (dur > 0) seekMasterSec(ratio * dur);
+    }
+    tlCanvas.addEventListener('pointerdown', (e) => { tlDragging = true; seekTimelineAtClientX(e.clientX); });
+    window.addEventListener('pointermove', (e) => { if (tlDragging) seekTimelineAtClientX(e.clientX); });
+    window.addEventListener('pointerup', () => { tlDragging = false; });
+
+    // 9. 舞台滑鼠互動方塊平滑拖曳
+    let dragState = null;
+    function canvasCoords(e) {
+      const rect = mvCanvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - rect.left) / rect.width) * 1920,
+        y: ((e.clientY - rect.top) / rect.height) * 1080,
+      };
+    }
+
+    mvCanvas.addEventListener('pointerdown', (e) => {
+      const pt = canvasCoords(e);
+      const hit = hitTestBox(pt.x, pt.y);
+      if (!hit) {
+        state.ui.activeHitbox = null;
+        $('dragTargetLabel').textContent = '無（點擊畫面中功能區塊即可拖曳）';
+        return;
+      }
+      state.ui.activeHitbox = hit.id;
+      $('dragTargetLabel').textContent = hit.label;
+      switchTab(hit.tab);
+      const orig = hit.getPos();
+      dragState = { box: hit, offsetX: orig.x - pt.x, offsetY: orig.y - pt.y };
+      mvCanvas.classList.add('dragging');
+      mvCanvas.setPointerCapture(e.pointerId);
+    });
+
+    mvCanvas.addEventListener('pointermove', (e) => {
+      const pt = canvasCoords(e);
+      if (dragState) {
+        dragState.box.setPos(pt.x + dragState.offsetX, pt.y + dragState.offsetY);
+        return;
+      }
+      const hit = hitTestBox(pt.x, pt.y);
+      state.ui.hoverHitbox = hit ? hit.id : null;
+      mvCanvas.style.cursor = hit ? 'grab' : 'default';
+    });
+
+    const endDrag = () => {
+      dragState = null;
+      mvCanvas.classList.remove('dragging');
+    };
+    mvCanvas.addEventListener('pointerup', endDrag);
+    mvCanvas.addEventListener('pointercancel', endDrag);
+
+    // 10. 錄製與本機 FFmpeg 封裝流程
+    async function startRecording() {
+      if (isShuttingDown) {
+        showToast('工作室正在關閉，無法開始錄製');
+        return;
+      }
+      if (state.recording.active || state.recording.starting || isExportBusy) return;
+      if (state.audio.mode === 'none') {
+        showToast('請先匯入音訊後再進行錄製匯出');
+        return;
+      }
+
+      const myId = ++state.recording.startId;
+      isExportBusy = true;
+      state.recording.starting = true;
+      state.recording.canvasStream = null;
+      syncShutdownBtnState();
+
+      try {
+        $('btnStopRecord').classList.remove('hidden');
+
+        if (state.audio.playStarting) cancelAudioStart();
+
+        if (state.audio.mode === 'fallback') ensureFallbackAudioGraph();
+        if (state.audio.ctx && state.audio.ctx.state === 'suspended') await state.audio.ctx.resume();
+        if (myId !== state.recording.startId) return;
+
+        const fps = parseInt($('selFps').value, 10) || 60;
+        const canvasStream = mvCanvas.captureStream(fps);
+        state.recording.canvasStream = canvasStream;
+        const tracks = [...canvasStream.getVideoTracks(), ...state.audio.destNode.stream.getAudioTracks()];
+        const mixed = new MediaStream(tracks);
+
+        const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')
+          ? 'video/webm;codecs=vp9,opus'
+          : 'video/webm';
+        const rec = new MediaRecorder(mixed, { mimeType: mime, videoBitsPerSecond: 14_000_000 });
+        state.recording.chunks = [];
+        rec.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) state.recording.chunks.push(ev.data); };
+        rec.onstop = handleRecordingFinished;
+
+        state.recording.recorder = rec;
+        state.recording.active = true;
+        state.recording.startTime = performance.now();
+
+        $('recIndicator').classList.remove('hidden');
+        $('exportProgressBar').style.width = '5%';
+        $('exportStatusMsg').textContent = state.audio.masterId
+          ? '● 正在依樣本級母帶時鐘實時錄製 1080p MV...'
+          : '● 正在從頭實時錄製 1080p MV...';
+
+        // 錄製一律鎖定 1.0x 原速從樣本 0 開始
+        if (state.audio.playbackRate !== 1.0) {
+          state.audio.playbackRate = 1.0;
+          $('selPlayRate').value = '1';
+          if (state.audio.mode === 'master' && state.audio.workletNode) {
+            state.audio.workletNode.port.postMessage({ type: 'rate', rate: 1.0 });
+          } else {
+            state.audio.el.playbackRate = 1.0;
+          }
+        }
+
+        seekMasterSec(0);
+        rec.start(250);
+        if (state.audio.playStarting) cancelAudioStart();
+        if (!state.audio.isPlaying) await togglePlay();
+        if (myId !== state.recording.startId) return;
+        if (!state.audio.isPlaying) throw new Error('音訊無法播放');
+
+        state.recording.starting = false;
+        state.recording.canvasStream = null;
+      } catch (err) {
+        if (myId !== state.recording.startId) return;
+        cleanupRecordingStart('error', err);
+      }
+    }
+
+    function cleanupRecordingStart(reason, err) {
+      state.recording.startId += 1;
+
+      const rec = state.recording.recorder;
+      if (rec) {
+        rec.ondataavailable = null;
+        rec.onstop = null;
+        if (rec.state !== 'inactive') {
+          try { rec.stop(); } catch (_) {}
+        }
+      }
+
+      const canvasStream = state.recording.canvasStream;
+      if (canvasStream) {
+        try { canvasStream.getTracks().forEach((t) => t.stop()); } catch (_) {}
+      }
+
+      state.recording.active = false;
+      state.recording.starting = false;
+      state.recording.recorder = null;
+      state.recording.canvasStream = null;
+      state.recording.chunks = [];
+
+      stopAudioPlaybackSync();
+
+      isExportBusy = false;
+      $('recIndicator').classList.add('hidden');
+      $('btnStopRecord').classList.add('hidden');
+      $('exportProgressBar').style.width = '0%';
+
+      if (reason === 'cancelled') {
+        const msg = '已取消錄製';
+        $('exportStatusMsg').textContent = msg;
+        showToast(msg, 3000);
+      } else {
+        const errMsg = (err && err.message) ? err.message : String(err || '未知錯誤');
+        const msg = `❌ 無法開始錄製：${errMsg}`;
+        $('exportStatusMsg').textContent = msg;
+        showToast(msg, 4000);
+      }
+      syncShutdownBtnState();
+    }
+
+    function stopRecording() {
+      if (state.recording.starting) {
+        cleanupRecordingStart('cancelled');
+        return;
+      }
+      if (!state.recording.active) return;
+      state.recording.active = false;
+      state.recording.canvasStream = null;
+      $('recIndicator').classList.add('hidden');
+      $('btnStopRecord').classList.add('hidden');
+      stopAudioPlaybackSync();
+      if (state.recording.recorder && state.recording.recorder.state !== 'inactive') {
+        state.recording.recorder.stop();
+      }
+    }
+
+    async function handleRecordingFinished() {
+      const blob = new Blob(state.recording.chunks, { type: 'video/webm' });
+      const recDur = Math.max(1, state.audio.duration || (performance.now() - state.recording.startTime) / 1000);
+      const filename = $('txtExportName').value.trim() || 'Prism_MV_Output.mp4';
+
+      try {
+        if (state.backend.available && state.backend.ffmpeg && state.backend.ffmpeg.available) {
+          $('exportStatusMsg').textContent = state.audio.masterId
+            ? '正在串流上傳至本機 FFmpeg（校驗母帶 SHA-256 並直混無損 WAV 母帶）...'
+            : '正在串流上傳至本機 FFmpeg 進行發行級 MP4 封裝...';
+          $('exportProgressBar').style.width = '18%';
+          const job = await transcodeViaLocalFfmpeg(blob, {
+            filename,
+            encoder: $('selEncoder').value,
+            crf: parseInt($('selCrf').value, 10) || 16,
+            fps: parseInt($('selFps').value, 10) || 60,
+            duration: recDur,
+            masterId: state.audio.masterId || '',
+            masterSha256: state.audio.masterWavSha256 || '',
+            onProgress: (j) => {
+              const p = Math.min(99, Math.max(18, 18 + (j.progress || 0) * 0.82));
+              $('exportProgressBar').style.width = p.toFixed(1) + '%';
+              $('exportStatusMsg').textContent = j.message || 'FFmpeg 轉檔中...';
+            },
+          });
+          $('exportProgressBar').style.width = '100%';
+          $('exportStatusMsg').textContent = job.message || '✅ MP4 封裝完成！';
+          showToast('MP4 已成功儲存至輸出資料夾！', 4000);
+        } else {
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = filename.replace(/\.mp4$/i, '.webm');
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 5000);
+          $('exportProgressBar').style.width = '100%';
+          $('exportStatusMsg').textContent = '✅ 已直接下載 1080p WebM 影片！';
+          showToast('WebM 影片已開始下載');
+        }
+      } catch (err) {
+        $('exportStatusMsg').textContent = '❌ 匯出失敗：' + err.message;
+        showToast('匯出失敗：' + err.message, 4000);
+      } finally {
+        $('btnStartRecord').disabled = false;
+        isExportBusy = false;
+        syncShutdownBtnState();
+      }
+    }
+
+    // 11. 主動畫迴圈（畫面、字幕、背景影片與時間軸全部綁定單一音訊主時鐘）
+    let lastTlTick = 0;
+    function renderLoop(now) {
+      requestAnimationFrame(renderLoop);
+      const wallSec = now / 1000;
+      const curTime = getMasterTimeSec();
+      const dur = state.audio.duration || state.audio.el.duration || 0;
+      const theme = THEMES[state.themeKey] || THEMES.amethyst;
+
+      // 背景影片追隨音訊主時鐘
+      if (state.bgType === 'video' && state.bgMedia && state.audio.mode !== 'none') {
+        syncBackgroundVideo(curTime, false);
+      }
+
+      const { freq, bass } = getAudioMetrics(wallSec);
+
+      drawBackground(theme, bass);
+      drawParticles(theme, wallSec, bass);
+      drawAudioVisuals(theme, freq, bass, wallSec);
+      drawTitlesAndSubtitles(theme, curTime);
+      drawSafeGuide();
+      drawHitboxOverlay();
+
+      $('timeDisplay').textContent = `${fmtTime(curTime)} / ${fmtTime(dur)}`;
+      if (state.recording.active && dur > 0) {
+        const pct = Math.min(95, (curTime / dur) * 100);
+        $('exportProgressBar').style.width = pct.toFixed(1) + '%';
+      }
+      if (now - lastTlTick > 80) {
+        lastTlTick = now;
+        drawTimeline();
+      }
+    }
+
+    // 12. 介面事件綁定與初始化
+    function initBindings() {
+      // 填充主題色選單
+      const selTheme = $('selTheme');
+      Object.entries(THEMES).forEach(([k, v]) => {
+        const o = document.createElement('option');
+        o.value = k; o.textContent = v.name;
+        selTheme.appendChild(o);
+      });
+      selTheme.value = state.themeKey;
+      selTheme.addEventListener('change', (e) => { state.themeKey = e.target.value; });
+
+      // 頂部按鈕與檔案匯入
+      $('btnImportBg').addEventListener('click', () => $('inputBgFile').click());
+      $('btnImportAudio').addEventListener('click', () => $('inputAudioFile').click());
+      $('audioNameBadge').addEventListener('click', () => $('inputAudioFile').click());
+      $('btnImportSub').addEventListener('click', () => $('inputSubFile').click());
+      $('btnGoExport').addEventListener('click', () => switchTab('export'));
+
+      $('inputBgFile').addEventListener('change', (e) => {
+        if (e.target.files[0]) loadBgFile(e.target.files[0]);
+        e.target.value = '';
+      });
+      $('inputAudioFile').addEventListener('change', (e) => {
+        if (e.target.files[0]) loadAudioFile(e.target.files[0]);
+        e.target.value = '';
+      });
+      $('inputSubFile').addEventListener('change', async (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const txt = await f.text();
+        state.sub.items = parseSubtitles(txt);
+        renderSubList();
+        switchTab('sub');
+        showToast(`已匯入 ${state.sub.items.length} 句歌詞`);
+        e.target.value = '';
+      });
+
+      $('btnOpenOutput').addEventListener('click', () => fetch('/api/open-output', { method: 'POST' }).catch(() => {}));
+      $('btnChangeOutputDir').addEventListener('click', async () => {
+        try {
+          const res = await fetch('/api/select-output', { method: 'POST' });
+          const data = await res.json();
+          if (data && data.ok && data.path) {
+            refreshOutputDirUI(data.path);
+            if (data.changed) showToast('已切換輸出資料夾：' + data.path);
+          }
+        } catch (_) {}
+      });
+
+      // 字體大小微調
+      const setRootFont = (px) => {
+        if (!px) document.documentElement.style.removeProperty('--prism-ui-rem');
+        else document.documentElement.style.setProperty('--prism-ui-rem', Math.max(12, Math.min(24, px)) + 'px');
+        setTimeout(drawTimeline, 60);
+      };
+      const curRootPx = () => Math.round(parseFloat(getComputedStyle(document.documentElement).fontSize) || 16);
+      $('btnFontDec').addEventListener('click', () => setRootFont(curRootPx() - 1));
+      $('btnFontInc').addEventListener('click', () => setRootFont(curRootPx() + 1));
+      $('btnFontAuto').addEventListener('click', () => setRootFont(null));
+
+      // 頁籤切換
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // 播控列
+      $('btnPlayPause').addEventListener('click', togglePlay);
+      $('btnSeekBack').addEventListener('click', () => seekMasterSec(getMasterTimeSec() - 5));
+      $('btnSeekFwd').addEventListener('click', () => seekMasterSec(getMasterTimeSec() + 5));
+      $('selPlayRate').addEventListener('change', (e) => {
+        const r = parseFloat(e.target.value) || 1;
+        state.audio.playbackRate = r;
+        if (state.audio.mode === 'master' && state.audio.workletNode) {
+          state.audio.workletNode.port.postMessage({ type: 'rate', rate: r });
+        } else {
+          state.audio.el.playbackRate = r;
+        }
+      });
+      $('rngVolume').addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        state.audio.volume = v;
+        if (state.audio.gainNode) state.audio.gainNode.gain.value = v;
+        state.audio.el.volume = v;
+      });
+      $('chkShowHitboxes').addEventListener('change', (e) => { state.ui.showHitboxes = e.target.checked; });
+      $('chkSafeGuide').addEventListener('change', (e) => { state.ui.safeGuide = e.target.checked; });
+
+      // 特效參數綁定
+      $('btnClearBg').addEventListener('click', () => { state.bgMedia = null; state.bgType = 'none'; showToast('已恢復預設星雲背景'); });
+      $('selBgFit').addEventListener('change', (e) => { state.bgFit = e.target.value; });
+      $('rngBgBright').addEventListener('input', (e) => { state.bgBright = +e.target.value; $('valBgBright').textContent = state.bgBright + '%'; });
+      $('rngVignette').addEventListener('input', (e) => { state.vignette = +e.target.value; $('valVignette').textContent = state.vignette + '%'; });
+
+      const bindChk = (id, obj, key) => $(id).addEventListener('change', (e) => { obj[key] = e.target.checked; });
+      const bindNum = (id, lblId, obj, key, suffix = '', isFloat = false) => {
+        $(id).addEventListener('input', (e) => {
+          obj[key] = isFloat ? parseFloat(e.target.value) : parseInt(e.target.value, 10);
+          $(lblId).textContent = (isFloat ? obj[key].toFixed(2) : obj[key]) + suffix;
+        });
+      };
+
+      bindChk('chkStarGlint', state.fx, 'starGlint');
+      bindNum('rngStarSize', 'valStarSize', state.fx, 'starSize', 'px');
+      bindNum('rngStarSpin', 'valStarSpin', state.fx, 'starSpinSpeed', '', true);
+      bindChk('chkPolar', state.fx, 'polar');
+      bindChk('chkRibbon', state.fx, 'ribbon');
+      bindChk('chkHalo', state.fx, 'halo');
+      bindChk('chkHorizon', state.fx, 'horizon');
+      bindChk('chkWings', state.fx, 'wings');
+      bindNum('rngPolarX', 'valPolarX', state.fx, 'polarX');
+      bindNum('rngPolarY', 'valPolarY', state.fx, 'polarY');
+      bindNum('rngAmp', 'valAmp', state.fx, 'amp', 'x', true);
+      bindNum('rngBars', 'valBars', state.fx, 'bars');
+      bindChk('chkParticles', state.fx, 'particles');
+      $('selParticleType').addEventListener('change', (e) => { state.fx.particleType = e.target.value; });
+      bindNum('rngPartCount', 'valPartCount', state.fx, 'particleCount');
+      bindChk('chkBeatZoom', state.fx, 'beatZoom');
+      bindChk('chkBeatFlash', state.fx, 'beatFlash');
+
+      // 字幕參數綁定
+      bindChk('chkShowSub', state.sub, 'show');
+      $('selSubFont').addEventListener('change', (e) => { state.sub.font = e.target.value; });
+      $('selSubAnim').addEventListener('change', (e) => { state.sub.anim = e.target.value; });
+      $('clrSubFill').addEventListener('input', (e) => { state.sub.fill = e.target.value; });
+      $('clrSubStroke').addEventListener('input', (e) => { state.sub.stroke = e.target.value; });
+      $('clrSubGlow').addEventListener('input', (e) => { state.sub.glow = e.target.value; });
+      bindNum('rngSubSize', 'valSubSize', state.sub, 'size', 'px');
+      bindNum('rngSubY', 'valSubY', state.sub, 'y');
+
+      const addSubAtNow = () => {
+        const t = getMasterTimeSec();
+        state.sub.items.push({ start: t, end: t + 3.5, text: '在此輸入歌詞內容...' });
+        state.sub.items.sort((a, b) => a.start - b.start);
+        renderSubList();
+        switchTab('sub');
+      };
+      $('btnAddSubNow').addEventListener('click', addSubAtNow);
+      $('btnAddSubTimeline').addEventListener('click', addSubAtNow);
+      $('btnClearSubs').addEventListener('click', () => { state.sub.items = []; renderSubList(); });
+
+      // 標題參數綁定
+      bindChk('chkShowTitle', state.title, 'show');
+      $('txtMainTitle').addEventListener('input', (e) => { state.title.main = e.target.value; });
+      $('txtSubTitle').addEventListener('input', (e) => { state.title.sub = e.target.value; });
+      bindNum('rngTitleX', 'valTitleX', state.title, 'x');
+      bindNum('rngTitleY', 'valTitleY', state.title, 'y');
+      bindNum('rngTitleSize', 'valTitleSize', state.title, 'size', 'px');
+      bindNum('rngTitleDur', 'valTitleDur', state.title, 'dur', 's');
+
+      // 匯出與時間軸縮放
+      $('btnStartRecord').addEventListener('click', startRecording);
+      $('btnStopRecord').addEventListener('click', stopRecording);
+      $('rngTimelineZoom').addEventListener('input', (e) => {
+        state.ui.timelineZoom = parseFloat(e.target.value) || 1;
+        $('valTimelineZoom').textContent = state.ui.timelineZoom.toFixed(1) + 'x';
+        drawTimeline();
+      });
+
+      // 快捷鍵（Space 播放/暫停，左右鍵快進退 5 秒）
+      window.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+        if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+        else if (e.code === 'ArrowLeft') { e.preventDefault(); $('btnSeekBack').click(); }
+        else if (e.code === 'ArrowRight') { e.preventDefault(); $('btnSeekFwd').click(); }
+      });
+
+      window.addEventListener('resize', drawTimeline);
+      renderSubList();
+    }
+
+    initBindings();
+    detectLocalFfmpegBackend();
+    drawTimeline();
+    requestAnimationFrame(renderLoop);
+    // 小克：沿用上一輪哈基米的權杖載入（原本放在獨立 <script>，這輪搬進主腳本）
+  let shutdownToken = '';
+  async function loadShutdownToken() {
+    try {
+      const res = await fetch('/api/shutdown-token', { cache: 'no-store' });
+      if (!res.ok) return '';
+      const data = await res.json();
+      if (data && data.ok && typeof data.token === 'string') shutdownToken = data.token;
+    } catch (_) {}
+    return shutdownToken;
+  }
+  loadShutdownToken();
+
+  const btnShutdown = document.getElementById('btn-shutdown-studio');
+  let isExportBusy = false;
+  let isShuttingDown = false;
+
+  function syncShutdownBtnState() {
+    const busy = Boolean(state.recording && state.recording.active) || isExportBusy;
+    const locked = busy || isShuttingDown;
+
+    if (btnShutdown) {
+      btnShutdown.disabled = locked;
+      if (isShuttingDown) {
+        btnShutdown.title = '工作室正在關閉中';
+      } else if (busy) {
+        btnShutdown.title = '錄製或匯出進行中，暫時無法結束工作室';
+      } else {
+        btnShutdown.title = '安全結束工作室並關閉伺服器';
+      }
+    }
+
+    const btnStartRecord = $('btnStartRecord');
+    if (btnStartRecord) {
+      btnStartRecord.disabled = locked;
+    }
+  }
+
+  if (btnShutdown) {
+    btnShutdown.addEventListener('click', async () => {
+      if (isShuttingDown || isExportBusy || (state.recording && state.recording.active) || btnShutdown.disabled) return;
+      const originalText = btnShutdown.textContent;
+      isShuttingDown = true;
+      btnShutdown.textContent = '正在關閉...';
+      syncShutdownBtnState();
+
+      try {
+        const res = await fetch('/api/shutdown', {
+          method: 'POST',
+          headers: {
+            'X-Shutdown-Token': shutdownToken || (await loadShutdownToken()),
+          },
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok || !data.ok) {
+          const msg = data.message || (res.status === 409
+            ? '目前仍有匯出任務進行中，請等待完成後再結束。'
+            : `結束失敗（HTTP ${res.status}）`);
+          isShuttingDown = false;
+          showToast(msg, 4000);
+          btnShutdown.textContent = originalText;
+          syncShutdownBtnState();
+          return;
+        }
+
+        showToast('工作室已安全關閉，您可以關閉此視窗。');
+        window.close();
+      } catch (err) {
+        isShuttingDown = false;
+        showToast('無法連線至本機伺服器，請稍後再試。', 4000);
+        btnShutdown.textContent = originalText;
+        syncShutdownBtnState();
+      }
+    });
+  }
+})();
+  </script>
+
+</body>
+</html>

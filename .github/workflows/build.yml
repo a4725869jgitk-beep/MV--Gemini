@@ -1,0 +1,100 @@
+name: 打包 Windows 版
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  release:
+    types: [published]   # 在 GitHub 網頁上發布 Release 時，自動打包並附上 zip 與安裝檔
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    env:
+      PYTHONIOENCODING: utf-8
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 安裝 PyInstaller 與 pywebview
+        run: python -m pip install --upgrade pip pyinstaller pywebview
+
+      - name: 下載 ffmpeg（固定版本，核對 SHA-256）
+        env:
+          # 固定使用 gyan.dev 的 FFmpeg 9.0.2 essentials（GPL 版）。要升級時，三行一起改，SHA-256 取自發行頁的 digest。
+          FFMPEG_URL: https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/ffmpeg-9.0.2-essentials_build.zip
+          FFMPEG_SHA256: 60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba
+        run: |
+          Invoke-WebRequest -Uri $env:FFMPEG_URL -OutFile ff.zip
+          $hash = (Get-FileHash ff.zip -Algorithm SHA256).Hash.ToLower()
+          Write-Host "ffmpeg 壓縮檔 SHA-256：$hash"
+          if ($hash -ne $env:FFMPEG_SHA256.ToLower()) { throw "SHA-256 不符：預期 $env:FFMPEG_SHA256，實際 $hash" }
+          Expand-Archive ff.zip -DestinationPath ffx
+          New-Item -ItemType Directory -Force ffmpeg | Out-Null
+          $root = Get-ChildItem ffx -Directory | Select-Object -First 1
+          foreach ($f in @('bin/ffmpeg.exe', 'bin/ffprobe.exe', 'LICENSE', 'README.txt')) {
+            $src = Join-Path $root.FullName $f
+            if (-not (Test-Path $src)) { throw "ffmpeg 壓縮檔裡缺少 $f" }
+          }
+          Copy-Item (Join-Path $root.FullName 'bin/ffmpeg.exe') ffmpeg/
+          Copy-Item (Join-Path $root.FullName 'bin/ffprobe.exe') ffmpeg/
+          Copy-Item (Join-Path $root.FullName 'LICENSE') ffmpeg/LICENSE.txt
+          Copy-Item (Join-Path $root.FullName 'README.txt') ffmpeg/BUILD_README.txt  # 記載這份二進位對應的原始碼提交與組建設定
+          ./ffmpeg/ffmpeg.exe -hide_banner -version | Select-Object -First 1
+
+      - name: 打包
+        run: python build_exe.py
+
+      - name: 壓縮
+        run: |
+          $ver = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { "dev-" + $env:GITHUB_SHA.Substring(0,7) }
+          $zip = "PrismMVStudio-$ver-win64.zip"
+          Compress-Archive -Path dist/PrismMVStudio -DestinationPath $zip
+          "ZIP=$zip" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host ("$zip SHA-256：" + (Get-FileHash $zip -Algorithm SHA256).Hash)
+
+      - name: 產生安裝檔（Inno Setup）
+        run: |
+          $iscc = (Get-Command iscc.exe -ErrorAction SilentlyContinue).Source
+          if (-not $iscc) { $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" }
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup -y --no-progress | Out-Null
+            $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          }
+          $ver = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { "0.0.0-dev." + $env:GITHUB_SHA.Substring(0,7) }
+          & $iscc "/DAppVersion=$ver" installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup 失敗（$LASTEXITCODE）" }
+          $setup = Get-ChildItem -Filter "*-Setup.exe" | Select-Object -First 1
+          if (-not $setup) { throw "找不到產生的安裝檔" }
+          "SETUP=$($setup.Name)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host ("$($setup.Name) SHA-256：" + (Get-FileHash $setup.FullName -Algorithm SHA256).Hash)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PrismMVStudio-win64
+          path: |
+            ${{ env.ZIP }}
+            ${{ env.SETUP }}
+
+      - name: 發布 Release（只有推標籤時）
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ env.ZIP }}
+            ${{ env.SETUP }}
+          generate_release_notes: true

@@ -1,0 +1,49 @@
+# Python 編譯快取與虛擬環境
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# PyInstaller 與打包產物
+build/
+dist/
+build_pkg/
+dist_pkg/
+release/
+*.spec
+
+# 建置時下載或手動放入的 FFmpeg 與壓縮檔
+ffmpeg/
+ff.zip
+ffx/
+*.zip
+
+# 打包或執行時期動態產生的圖標與本機設定檔（依第 8 條清潔規範）
+*.ico
+settings.json
+*.log
+
+# 工作站輸出目錄、暫存母帶與影音／字幕素材（禁止誤傳至倉庫）
+output/
+.tmp_*.webm
+.tmp_*.wav
+*.mp4
+*.webm
+*.mkv
+*.mov
+*.mp3
+*.wav
+*.ogg
+*.m4a
+*.flac
+*.srt
+*.lrc
+
+# 作業系統與編輯器暫存檔
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
